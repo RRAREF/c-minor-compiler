@@ -1,0 +1,25 @@
+# Compiled files
+*.o
+*.a
+*.so
+*.out
+*.s
+*.ll
+*.bc
+
+# Compiler executable
+cminorcc
+
+# Test outputs
+tests/output/
+*.log
+
+# Build directories
+build/
+dist/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
