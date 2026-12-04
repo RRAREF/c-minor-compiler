@@ -26,7 +26,7 @@ int main(void) {
         bool success = lexer_scan_tokens(&lexer, &tokens);
 
         if (success || lexer.error_message == NULL ||
-            strstr(lexer.error_message, "INVALID_INTEGER_LITERAL") == NULL) {
+            strstr(lexer.error_message, "LEXICAL_ERROR") == NULL) {
             printf("FAIL: %s was not rejected as an invalid integer\n",
                    invalid[i]);
             token_list_free(&tokens);

@@ -55,7 +55,11 @@ static bool match(Parser *parser, TokenType type) {
     return true;
 }
 
-static void set_error(Parser *parser, const char *message) {
+static void set_error(
+    Parser *parser,
+    const char *code,
+    const char *message
+) {
     if (parser == NULL || parser->error_count != 0) {
         return;
     }
@@ -68,8 +72,8 @@ static void set_error(Parser *parser, const char *message) {
     size_t column = token != NULL ? token->column : 0;
 
     int length = snprintf(
-        NULL, 0, "%s:%zu:%zu: error: %s",
-        path, line, column, message
+        NULL, 0, "error[%s]: %s at %s:%zu:%zu",
+        code, message, path, line, column
     );
 
     parser->error_count = 1;
@@ -87,9 +91,21 @@ static void set_error(Parser *parser, const char *message) {
     snprintf(
         parser->error_message,
         (size_t)length + 1,
-        "%s:%zu:%zu: error: %s",
-        path, line, column, message
+        "error[%s]: %s at %s:%zu:%zu",
+        code, message, path, line, column
     );
+}
+
+static void set_syntax_error(Parser *parser, const char *message) {
+    set_error(parser, "SYNTAX_ERROR", message);
+}
+
+static void set_limit_error(Parser *parser, const char *message) {
+    set_error(parser, "LIMIT_ERROR", message);
+}
+
+static void set_internal_error(Parser *parser, const char *message) {
+    set_error(parser, "INTERNAL_ERROR", message);
 }
 
 static bool expect(
@@ -101,7 +117,7 @@ static bool expect(
         return true;
     }
 
-    set_error(parser, message);
+    set_syntax_error(parser, message);
     return false;
 }
 
@@ -297,7 +313,7 @@ static AstExpr *new_expression(
     AstExpr *expression = allocate_zeroed(1, sizeof(AstExpr));
 
     if (expression == NULL) {
-        set_error(parser, "out of memory");
+        set_internal_error(parser, "out of memory");
         return NULL;
     }
 
@@ -316,7 +332,7 @@ static AstStmt *new_statement(
     AstStmt *statement = allocate_zeroed(1, sizeof(AstStmt));
 
     if (statement == NULL) {
-        set_error(parser, "out of memory");
+        set_internal_error(parser, "out of memory");
         return NULL;
     }
 
@@ -358,7 +374,7 @@ static AstExpr *parse_primary(Parser *parser) {
         char *name = copy_token_lexeme(name_token);
 
         if (name == NULL) {
-            set_error(parser, "out of memory");
+            set_internal_error(parser, "out of memory");
             return NULL;
         }
 
@@ -387,7 +403,7 @@ static AstExpr *parse_primary(Parser *parser) {
                         SIZE_MAX / sizeof(AstExpr *)) {
                         free_expression(argument);
                         free_expression(call);
-                        set_error(parser, "too many function arguments");
+                        set_internal_error(parser, "too many function arguments");
                         return NULL;
                     }
 
@@ -400,7 +416,7 @@ static AstExpr *parse_primary(Parser *parser) {
                     if (new_arguments == NULL) {
                         free_expression(argument);
                         free_expression(call);
-                        set_error(parser, "out of memory");
+                        set_internal_error(parser, "out of memory");
                         return NULL;
                     }
 
@@ -463,7 +479,7 @@ static AstExpr *parse_primary(Parser *parser) {
         return group;
     }
 
-    set_error(parser, "expected expression");
+    set_syntax_error(parser, "expected expression");
     return NULL;
 }
 
@@ -510,7 +526,7 @@ static AstExpr *parse_unary(Parser *parser) {
     }
 
     if (parser->unary_depth >= CMINOR_MAX_NESTING_DEPTH) {
-        set_error(parser, "maximum unary nesting depth of 16 exceeded");
+        set_limit_error(parser, "maximum unary nesting depth of 16 exceeded");
         return NULL;
     }
 
@@ -690,7 +706,7 @@ static AstExpr *parse_assignment_impl(Parser *parser) {
 
 static AstExpr *parse_assignment(Parser *parser) {
     if (parser->expression_depth > CMINOR_MAX_NESTING_DEPTH) {
-        set_error(parser, "maximum expression nesting depth of 16 exceeded");
+        set_limit_error(parser, "maximum expression nesting depth of 16 exceeded");
         return NULL;
     }
 
@@ -713,7 +729,7 @@ static AstVarDecl *parse_local_declaration(Parser *parser) {
     }
 
     if (!check(parser, TOK_IDENTIFIER)) {
-        set_error(parser, "expected variable name");
+        set_syntax_error(parser, "expected variable name");
         return NULL;
     }
 
@@ -724,7 +740,7 @@ static AstVarDecl *parse_local_declaration(Parser *parser) {
     );
 
     if (declaration == NULL) {
-        set_error(parser, "out of memory");
+        set_internal_error(parser, "out of memory");
         return NULL;
     }
 
@@ -732,7 +748,7 @@ static AstVarDecl *parse_local_declaration(Parser *parser) {
     declaration->type = AST_TYPE_INT;
 
     if (declaration->name == NULL) {
-        set_error(parser, "out of memory");
+        set_internal_error(parser, "out of memory");
         free(declaration);
         return NULL;
     }
@@ -1100,7 +1116,7 @@ static AstStmt *parse_statement(Parser *parser) {
     }
 
     if (check(parser, TOK_INT)) {
-        set_error(parser,
+        set_syntax_error(parser,
             "local declarations are allowed only inside blocks or for initializers");
         return NULL;
     }
@@ -1116,7 +1132,7 @@ static bool append_block_item(
     AstBlockItem item
 ) {
     if (block->item_count >= SIZE_MAX / sizeof(AstBlockItem)) {
-        set_error(parser, "too many block items");
+        set_internal_error(parser, "too many block items");
         return false;
     }
 
@@ -1126,7 +1142,7 @@ static bool append_block_item(
     );
 
     if (new_items == NULL) {
-        set_error(parser, "out of memory");
+        set_internal_error(parser, "out of memory");
         return false;
     }
 
@@ -1146,7 +1162,7 @@ static AstBlock *parse_block_impl(Parser *parser) {
     AstBlock *block = allocate_zeroed(1, sizeof(AstBlock));
 
     if (block == NULL) {
-        set_error(parser, "out of memory");
+        set_internal_error(parser, "out of memory");
         return NULL;
     }
 
@@ -1157,7 +1173,7 @@ static AstBlock *parse_block_impl(Parser *parser) {
 
         if (check(parser, TOK_INT)) {
             if (local_count >= CMINOR_MAX_LOCALS_PER_BLOCK) {
-                set_error(
+                set_limit_error(
                     parser,
                     "maximum 64 local declarations per block exceeded"
                 );
@@ -1212,7 +1228,7 @@ static AstBlock *parse_block_impl(Parser *parser) {
 
 static AstBlock *parse_block(Parser *parser) {
     if (parser->block_depth >= CMINOR_MAX_NESTING_DEPTH) {
-        set_error(parser, "maximum block nesting depth of 16 exceeded");
+        set_limit_error(parser, "maximum block nesting depth of 16 exceeded");
         return NULL;
     }
 
@@ -1238,7 +1254,7 @@ static bool parse_parameters(
 
     if (match(parser, TOK_VOID)) {
         if (!check(parser, TOK_RPAREN)) {
-            set_error(parser,
+            set_syntax_error(parser,
                 "expected ')' after void parameter list");
             return false;
         }
@@ -1247,7 +1263,7 @@ static bool parse_parameters(
     }
 
     if (check(parser, TOK_RPAREN)) {
-        set_error(parser,
+        set_syntax_error(parser,
             "use 'void' for an empty parameter list");
         return false;
     }
@@ -1264,17 +1280,17 @@ static bool parse_parameters(
         if (check(parser, TOK_IDENTIFIER)) {
             name_token = advance(parser);
         } else if (definition) {
-            set_error(parser, "expected parameter name in definition");
+            set_syntax_error(parser, "expected parameter name in definition");
             return false;
         }
 
         if (*parameter_count >= CMINOR_MAX_PARAMETERS) {
-            set_error(parser, "maximum 6 parameters are allowed");
+            set_limit_error(parser, "maximum 6 parameters are allowed");
             return false;
         }
 
         if (*parameter_count >= SIZE_MAX / sizeof(AstParameter)) {
-            set_error(parser, "too many parameters");
+            set_internal_error(parser, "too many parameters");
             return false;
         }
 
@@ -1284,7 +1300,7 @@ static bool parse_parameters(
         );
 
         if (new_parameters == NULL) {
-            set_error(parser, "out of memory");
+            set_internal_error(parser, "out of memory");
             return false;
         }
 
@@ -1297,7 +1313,7 @@ static bool parse_parameters(
             parameter->name = copy_token_lexeme(name_token);
 
             if (parameter->name == NULL) {
-                set_error(parser, "out of memory");
+                set_internal_error(parser, "out of memory");
                 return false;
             }
         }
@@ -1327,12 +1343,12 @@ static AstFunction *parse_function(Parser *parser) {
     } else if (match(parser, TOK_VOID)) {
         return_type = AST_TYPE_VOID;
     } else {
-        set_error(parser, "expected function return type");
+        set_syntax_error(parser, "expected function return type");
         return NULL;
     }
 
     if (!check(parser, TOK_IDENTIFIER)) {
-        set_error(parser, "expected function name");
+        set_syntax_error(parser, "expected function name");
         return NULL;
     }
 
@@ -1343,7 +1359,7 @@ static AstFunction *parse_function(Parser *parser) {
     );
 
     if (function == NULL) {
-        set_error(parser, "out of memory");
+        set_internal_error(parser, "out of memory");
         return NULL;
     }
 
@@ -1351,7 +1367,7 @@ static AstFunction *parse_function(Parser *parser) {
     function->return_type = return_type;
 
     if (function->name == NULL) {
-        set_error(parser, "out of memory");
+        set_internal_error(parser, "out of memory");
         ast_function_free(function);
         return NULL;
     }
@@ -1388,7 +1404,7 @@ static AstFunction *parse_function(Parser *parser) {
 
     for (size_t i = 0; i < function->parameter_count; i++) {
         if (function->parameters[i].name == NULL) {
-            set_error(parser,
+            set_syntax_error(parser,
                 "function definition requires parameter names");
             ast_function_free(function);
             return NULL;
@@ -1451,13 +1467,13 @@ bool parser_parse(Parser *parser, AstProgram *program) {
     parser->unary_depth = 0;
 
     if (parser->tokens->items[parser->tokens->count - 1].type != TOK_EOF) {
-        set_error(parser, "token stream must end with EOF");
+        set_internal_error(parser, "token stream must end with EOF");
         return false;
     }
 
     for (size_t i = 0; i + 1 < parser->tokens->count; i++) {
         if (parser->tokens->items[i].type == TOK_EOF) {
-            set_error(parser, "unexpected EOF token inside token stream");
+            set_internal_error(parser, "unexpected EOF token inside token stream");
             return false;
         }
     }
@@ -1465,7 +1481,7 @@ bool parser_parse(Parser *parser, AstProgram *program) {
     size_t token_count = parser->tokens->count - 1;
 
     if (token_count > CMINOR_MAX_TOKENS) {
-        set_error(parser, "source exceeds the 4000-token limit");
+        set_limit_error(parser, "source exceeds the 4000-token limit");
         return false;
     }
 
@@ -1494,7 +1510,7 @@ bool parser_parse(Parser *parser, AstProgram *program) {
         if (is_new_function &&
             unique_function_count >= CMINOR_MAX_FUNCTIONS) {
             ast_function_free(function);
-            set_error(parser, "maximum 32 unique functions are allowed");
+            set_limit_error(parser, "maximum 32 unique functions are allowed");
             ast_program_free(program);
             return false;
         }
@@ -1503,7 +1519,7 @@ bool parser_parse(Parser *parser, AstProgram *program) {
             SIZE_MAX / sizeof(AstFunction *)) {
             ast_function_free(function);
             ast_program_free(program);
-            set_error(parser, "too many function declarations");
+            set_internal_error(parser, "too many function declarations");
             return false;
         }
 
@@ -1515,7 +1531,7 @@ bool parser_parse(Parser *parser, AstProgram *program) {
         if (new_functions == NULL) {
             ast_function_free(function);
             ast_program_free(program);
-            set_error(parser, "out of memory");
+            set_internal_error(parser, "out of memory");
             return false;
         }
 

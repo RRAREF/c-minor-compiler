@@ -9,11 +9,11 @@ int main(void) {
         const char *expected;
         const char *label;
     } tests[] = {
-        {"do", "UNSUPPORTED_RESERVED_WORD", "Reserved word"},
-        {"@", "UNEXPECTED_CHARACTER", "Unknown character"},
-        {"'a'", "UNSUPPORTED_CHARACTER_LITERAL", "Character literal"},
-        {"?", "UNSUPPORTED_OPERATOR", "Unsupported operator"},
-        {"int café;", "UNSUPPORTED_NON_ASCII_CHARACTER", "Non-ASCII character"}
+        {"do", "UNSUPPORTED_FEATURE", "Reserved word"},
+        {"@", "LEXICAL_ERROR", "Unknown character"},
+        {"'a'", "UNSUPPORTED_FEATURE", "Character literal"},
+        {"?", "UNSUPPORTED_FEATURE", "Unsupported operator"},
+        {"int café;", "UNSUPPORTED_FEATURE", "Non-ASCII character"}
     };
 
     size_t count = sizeof(tests) / sizeof(tests[0]);

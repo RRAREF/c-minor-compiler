@@ -69,7 +69,7 @@ static bool set_error(Lexer *lexer, const char *code,
     free(lexer->error_message);
     lexer->error_message = NULL;
 
-    int length = snprintf(NULL, 0, "%s: %s at %s:%zu:%zu",
+    int length = snprintf(NULL, 0, "error[%s]: %s at %s:%zu:%zu",
                           code, message, lexer->source_path,
                           lexer->start_line, lexer->start_column);
 
@@ -84,7 +84,7 @@ static bool set_error(Lexer *lexer, const char *code,
     }
 
     snprintf(lexer->error_message, (size_t)length + 1,
-             "%s: %s at %s:%zu:%zu",
+             "error[%s]: %s at %s:%zu:%zu",
              code, message, lexer->source_path,
              lexer->start_line, lexer->start_column);
 
@@ -193,7 +193,7 @@ static bool add_token(Lexer *lexer, TokenList *tokens,
 
         if (new_capacity < tokens->capacity ||
             new_capacity > SIZE_MAX / sizeof(Token)) {
-            return set_error(lexer, "LEXER_OUT_OF_MEMORY",
+            return set_error(lexer, "INTERNAL_ERROR",
                              "Token list capacity overflow");
         }
 
@@ -202,7 +202,7 @@ static bool add_token(Lexer *lexer, TokenList *tokens,
         );
 
         if (new_items == NULL) {
-            return set_error(lexer, "LEXER_OUT_OF_MEMORY",
+            return set_error(lexer, "INTERNAL_ERROR",
                              "Unable to allocate token list");
         }
 
@@ -213,7 +213,7 @@ static bool add_token(Lexer *lexer, TokenList *tokens,
     char *lexeme = copy_lexeme(lexer);
 
     if (lexeme == NULL) {
-        return set_error(lexer, "LEXER_OUT_OF_MEMORY",
+        return set_error(lexer, "INTERNAL_ERROR",
                          "Unable to allocate token lexeme");
     }
 
@@ -240,13 +240,13 @@ static bool scan_identifier(Lexer *lexer, TokenList *tokens) {
     char *text = copy_lexeme(lexer);
 
     if (text == NULL) {
-        return set_error(lexer, "LEXER_OUT_OF_MEMORY",
+        return set_error(lexer, "INTERNAL_ERROR",
                          "Unable to allocate identifier");
     }
 
     if (is_reserved_word(text)) {
         free(text);
-        return set_error(lexer, "UNSUPPORTED_RESERVED_WORD",
+        return set_error(lexer, "UNSUPPORTED_FEATURE",
                          "Reserved C keyword is not supported");
     }
 
@@ -265,7 +265,7 @@ static bool scan_number(Lexer *lexer, TokenList *tokens) {
     const char *text = lexer->source + lexer->start;
 
     if (text[0] == '0' && length > 1) {
-        return set_error(lexer, "INVALID_INTEGER_LITERAL",
+        return set_error(lexer, "LEXICAL_ERROR",
                          "Leading zeros and non-decimal literals are not supported");
     }
 
@@ -275,14 +275,14 @@ static bool scan_number(Lexer *lexer, TokenList *tokens) {
         char c = text[i];
 
         if (!is_ascii_digit(c)) {
-            return set_error(lexer, "INVALID_INTEGER_LITERAL",
+            return set_error(lexer, "LEXICAL_ERROR",
                              "Unsupported integer literal format");
         }
 
         unsigned int digit = (unsigned int)(c - '0');
 
         if (value > (UINT64_C(2147483647) - digit) / 10) {
-            return set_error(lexer, "INTEGER_LITERAL_OUT_OF_RANGE",
+            return set_error(lexer, "LEXICAL_ERROR",
                              "Integer literal exceeds signed 32-bit range");
         }
 
@@ -323,7 +323,7 @@ static bool skip_ignored(Lexer *lexer) {
             }
 
             if (peek(lexer) == '\0') {
-                return set_error(lexer, "UNTERMINATED_BLOCK_COMMENT",
+                return set_error(lexer, "LEXICAL_ERROR",
                                  "Block comment is not terminated");
             }
 
@@ -355,7 +355,7 @@ static bool scan_operator(Lexer *lexer, TokenList *tokens) {
 
         case '+':
             if (peek(lexer) == '+' || peek(lexer) == '=') {
-                return set_error(lexer, "UNSUPPORTED_OPERATOR",
+                return set_error(lexer, "UNSUPPORTED_FEATURE",
                                  "Increment and compound assignment operators are not supported");
             }
             return add_token(lexer, tokens, TOK_PLUS, 0);
@@ -363,28 +363,28 @@ static bool scan_operator(Lexer *lexer, TokenList *tokens) {
         case '-':
             if (peek(lexer) == '-' || peek(lexer) == '=' ||
                 peek(lexer) == '>') {
-                return set_error(lexer, "UNSUPPORTED_OPERATOR",
+                return set_error(lexer, "UNSUPPORTED_FEATURE",
                                  "This minus-based operator is not supported");
             }
             return add_token(lexer, tokens, TOK_MINUS, 0);
 
         case '*':
             if (peek(lexer) == '=') {
-                return set_error(lexer, "UNSUPPORTED_OPERATOR",
+                return set_error(lexer, "UNSUPPORTED_FEATURE",
                                  "Compound assignment is not supported");
             }
             return add_token(lexer, tokens, TOK_STAR, 0);
 
         case '/':
             if (peek(lexer) == '=') {
-                return set_error(lexer, "UNSUPPORTED_OPERATOR",
+                return set_error(lexer, "UNSUPPORTED_FEATURE",
                                  "Compound assignment is not supported");
             }
             return add_token(lexer, tokens, TOK_SLASH, 0);
 
         case '%':
             if (peek(lexer) == '=') {
-                return set_error(lexer, "UNSUPPORTED_OPERATOR",
+                return set_error(lexer, "UNSUPPORTED_FEATURE",
                                  "Compound assignment is not supported");
             }
             return add_token(lexer, tokens, TOK_PERCENT, 0);
@@ -394,7 +394,7 @@ static bool scan_operator(Lexer *lexer, TokenList *tokens) {
                 return add_token(lexer, tokens, TOK_LESS_EQUAL, 0);
             }
             if (peek(lexer) == '<') {
-                return set_error(lexer, "UNSUPPORTED_OPERATOR",
+                return set_error(lexer, "UNSUPPORTED_FEATURE",
                                  "Bit-shift operators are not supported");
             }
             return add_token(lexer, tokens, TOK_LESS, 0);
@@ -404,7 +404,7 @@ static bool scan_operator(Lexer *lexer, TokenList *tokens) {
                 return add_token(lexer, tokens, TOK_GREATER_EQUAL, 0);
             }
             if (peek(lexer) == '>') {
-                return set_error(lexer, "UNSUPPORTED_OPERATOR",
+                return set_error(lexer, "UNSUPPORTED_FEATURE",
                                  "Bit-shift operators are not supported");
             }
             return add_token(lexer, tokens, TOK_GREATER, 0);
@@ -425,24 +425,24 @@ static bool scan_operator(Lexer *lexer, TokenList *tokens) {
             if (match(lexer, '&')) {
                 return add_token(lexer, tokens, TOK_AND_AND, 0);
             }
-            return set_error(lexer, "UNSUPPORTED_OPERATOR",
+            return set_error(lexer, "UNSUPPORTED_FEATURE",
                              "Bitwise AND is not supported");
 
         case '|':
             if (match(lexer, '|')) {
                 return add_token(lexer, tokens, TOK_OR_OR, 0);
             }
-            return set_error(lexer, "UNSUPPORTED_OPERATOR",
+            return set_error(lexer, "UNSUPPORTED_FEATURE",
                              "Bitwise OR is not supported");
 
         case '^':
         case '~':
         case '?':
-            return set_error(lexer, "UNSUPPORTED_OPERATOR",
+            return set_error(lexer, "UNSUPPORTED_FEATURE",
                              "This operator is not supported");
 
         default:
-            return set_error(lexer, "UNEXPECTED_CHARACTER",
+            return set_error(lexer, "LEXICAL_ERROR",
                              "Unrecognized character");
     }
 }
@@ -455,7 +455,7 @@ bool lexer_scan_tokens(Lexer *lexer, TokenList *tokens) {
     if (lexer->source == NULL) {
         return set_error(
             lexer,
-            "INVALID_SOURCE",
+            "INTERNAL_ERROR",
             "Source input must not be NULL"
         );
     }
@@ -463,7 +463,7 @@ bool lexer_scan_tokens(Lexer *lexer, TokenList *tokens) {
     if (lexer->length > CMINOR_MAX_SOURCE_BYTES) {
         return set_error(
             lexer,
-            "SOURCE_TOO_LARGE",
+            "LIMIT_ERROR",
             "Source file exceeds the 32 KiB limit"
         );
     }
@@ -483,7 +483,7 @@ bool lexer_scan_tokens(Lexer *lexer, TokenList *tokens) {
             if (tokens->count > CMINOR_MAX_TOKENS) {
                 return set_error(
                     lexer,
-                    "TOO_MANY_TOKENS",
+                    "LIMIT_ERROR",
                     "Source exceeds the 4000-token limit"
                 );
             }
@@ -494,7 +494,7 @@ bool lexer_scan_tokens(Lexer *lexer, TokenList *tokens) {
         if (tokens->count >= CMINOR_MAX_TOKENS) {
             return set_error(
                 lexer,
-                "TOO_MANY_TOKENS",
+                "LIMIT_ERROR",
                 "Source exceeds the 4000-token limit"
             );
         }
@@ -510,7 +510,7 @@ bool lexer_scan_tokens(Lexer *lexer, TokenList *tokens) {
 
             return set_error(
                 lexer,
-                "UNEXPECTED_CHARACTER",
+                "LEXICAL_ERROR",
                 "Preprocessing marker is not valid here"
             );
         }
@@ -530,7 +530,7 @@ bool lexer_scan_tokens(Lexer *lexer, TokenList *tokens) {
         if ((unsigned char)c >= 128) {
             return set_error(
                 lexer,
-                "UNSUPPORTED_NON_ASCII_CHARACTER",
+                "UNSUPPORTED_FEATURE",
                 "Non-ASCII source characters are not supported"
             );
         }
@@ -552,7 +552,7 @@ bool lexer_scan_tokens(Lexer *lexer, TokenList *tokens) {
         if (c == '"') {
             return set_error(
                 lexer,
-                "UNSUPPORTED_STRING_LITERAL",
+                "UNSUPPORTED_FEATURE",
                 "String literals are not supported"
             );
         }
@@ -560,7 +560,7 @@ bool lexer_scan_tokens(Lexer *lexer, TokenList *tokens) {
         if (c == '\'') {
             return set_error(
                 lexer,
-                "UNSUPPORTED_CHARACTER_LITERAL",
+                "UNSUPPORTED_FEATURE",
                 "Character literals are not supported"
             );
         }

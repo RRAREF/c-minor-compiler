@@ -29,7 +29,7 @@ int main(void) {
         bool success = lexer_scan_tokens(&lexer, &tokens);
 
         if (success || lexer.error_message == NULL ||
-            strstr(lexer.error_message, "UNSUPPORTED_RESERVED_WORD") == NULL) {
+            strstr(lexer.error_message, "UNSUPPORTED_FEATURE") == NULL) {
             printf("FAIL: %s was not rejected correctly\n", reserved[i]);
             token_list_free(&tokens);
             lexer_free(&lexer);

@@ -21,6 +21,7 @@ TESTS=(
     lexer_malformed_number_test
     lexer_capacity_test
     lexer_newline_test
+    lexer_diagnostic_test
 )
 
 PASSED=0

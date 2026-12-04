@@ -57,7 +57,7 @@ int main(void) {
 
     failures += expect_error("#include <stdio.h>", "UNSUPPORTED_PREPROCESSING_DIRECTIVE", "Hash directive");
     failures += expect_error("%:include <stdio.h>", "UNSUPPORTED_PREPROCESSING_DIRECTIVE", "Digraph directive");
-    failures += expect_error("int x; #include", "UNEXPECTED_CHARACTER", "Hash after a token");
+    failures += expect_error("int x; #include", "LEXICAL_ERROR", "Hash after a token");
     failures += expect_error("\\\nint x;", "UNSUPPORTED_LINE_SPLICING", "LF line splicing");
     failures += expect_error("\\\r\nint x;", "UNSUPPORTED_LINE_SPLICING", "CRLF line splicing");
 

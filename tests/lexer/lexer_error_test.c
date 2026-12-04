@@ -8,14 +8,14 @@ int main(void) {
         const char *source;
         const char *expected;
     } tests[] = {
-        {"012", "INVALID_INTEGER_LITERAL"},
-        {"0x10", "INVALID_INTEGER_LITERAL"},
-        {"2147483648", "INTEGER_LITERAL_OUT_OF_RANGE"},
-        {"123abc", "INVALID_INTEGER_LITERAL"},
-        {"++", "UNSUPPORTED_OPERATOR"},
+        {"012", "LEXICAL_ERROR"},
+        {"0x10", "LEXICAL_ERROR"},
+        {"2147483648", "LEXICAL_ERROR"},
+        {"123abc", "LEXICAL_ERROR"},
+        {"++", "UNSUPPORTED_FEATURE"},
         {"#include <stdio.h>", "UNSUPPORTED_PREPROCESSING_DIRECTIVE"},
-        {"/* unfinished", "UNTERMINATED_BLOCK_COMMENT"},
-        {"\"hello\"", "UNSUPPORTED_STRING_LITERAL"}
+        {"/* unfinished", "LEXICAL_ERROR"},
+        {"\"hello\"", "UNSUPPORTED_FEATURE"}
     };
 
     size_t count = sizeof(tests) / sizeof(tests[0]);

@@ -32,7 +32,7 @@ int main(void) {
     passed += test("LF accepted", "int\nx;", 1, NULL);
     passed += test("CRLF accepted", "int\r\nx;", 1, NULL);
     passed += test("Standalone CR rejected", "int\rx;",
-                   0, "UNEXPECTED_CHARACTER");
+                   0, "LEXICAL_ERROR");
 
     printf("%d/3 newline tests passed.\n", passed);
 

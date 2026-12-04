@@ -71,11 +71,17 @@ echo "[6/7] Building parser EOF test..."
     "${LEXER_SOURCES[@]}" "${PARSER_SOURCES[@]}" \
     -o "$BUILD_DIR/parser_eof_test"
 
-echo "[7/7] Building parser source span test..."
+echo "[7/8] Building parser source span test..."
 "$CC" "${CFLAGS[@]}" "${INCLUDES[@]}" \
     "$ROOT_DIR/tests/parser/parser_span_test.c" \
     "${LEXER_SOURCES[@]}" "${PARSER_SOURCES[@]}" \
     -o "$BUILD_DIR/parser_span_test"
+
+echo "[8/8] Building parser diagnostic test..."
+"$CC" "${CFLAGS[@]}" "${INCLUDES[@]}" \
+    "$ROOT_DIR/tests/parser/parser_diagnostic_test.c" \
+    "${LEXER_SOURCES[@]}" "${PARSER_SOURCES[@]}" \
+    -o "$BUILD_DIR/parser_diagnostic_test"
 
 echo
 echo "=================================="
@@ -111,6 +117,10 @@ echo "PARSER SOURCE SPAN TEST"
 "$BUILD_DIR/parser_span_test"
 
 echo
+echo "PARSER DIAGNOSTIC TEST"
+"$BUILD_DIR/parser_diagnostic_test"
+
+echo
 echo "=================================="
-echo " ALL PARSER TEST SUITES PASSED"
+echo " ALL 8 PARSER TEST SUITES PASSED"
 echo "=================================="
