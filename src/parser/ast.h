@@ -34,13 +34,23 @@ typedef struct AstStmt AstStmt;
 typedef struct AstBlock AstBlock;
 typedef struct AstVarDecl AstVarDecl;
 typedef struct AstFunction AstFunction;
+typedef struct SemanticSymbol SemanticSymbol;
 
 /* Function parameters */
 
 typedef struct {
     char *name;
     AstSourceSpan span;
+    SemanticSymbol *symbol;
 } AstParameter;
+
+/* Expression semantic annotations */
+
+typedef enum {
+    AST_EXPR_TYPE_UNKNOWN,
+    AST_EXPR_TYPE_INT,
+    AST_EXPR_TYPE_VOID
+} AstExprType;
 
 /* Expressions */
 
@@ -57,6 +67,9 @@ typedef enum {
 struct AstExpr {
     AstExprKind kind;
     AstSourceSpan span;
+    AstExprType semantic_type;
+    bool is_modifiable_lvalue;
+    SemanticSymbol *resolved_symbol;
 
     union {
         int32_t integer_value;
@@ -98,6 +111,7 @@ struct AstVarDecl {
     AstType type;
     AstExpr *initializer;
     AstSourceSpan span;
+    SemanticSymbol *symbol;
 };
 
 /* Block items */
@@ -201,6 +215,7 @@ struct AstFunction {
     AstBlock *body;
 
     AstSourceSpan span;
+    SemanticSymbol *symbol;
 };
 
 /* Complete program */
