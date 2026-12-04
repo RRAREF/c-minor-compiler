@@ -86,6 +86,20 @@ echo "===== Running malformed AST tests ====="
 "$BUILD_DIR/semantic_malformed_ast_test"
 
 echo
+echo "===== Building semantic dump tests ====="
+
+"$CC" "${CFLAGS[@]}" "${INCLUDES[@]}" \
+    "$ROOT_DIR/tests/semantic/semantic_dump_test.c" \
+    "$ROOT_DIR/src/semantic/semantic_dump.c" \
+    "${SOURCES[@]}" \
+    -o "$BUILD_DIR/semantic_dump_test"
+
+echo
+echo "===== Running semantic dump tests ====="
+
+"$BUILD_DIR/semantic_dump_test"
+
+echo
 echo "================================"
 echo " ALL SEMANTIC TESTS PASSED"
 echo "================================"
