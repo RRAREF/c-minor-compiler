@@ -73,6 +73,36 @@ static char *build_functions(size_t count) {
     return source;
 }
 
+static char *build_prototypes_and_definitions(size_t count) {
+    char *source = calloc(1, 32768);
+    if (source == NULL) return NULL;
+
+    size_t position = 0;
+
+    for (size_t i = 0; i < count; i++) {
+        position += (size_t)sprintf(
+            source + position,
+            "void f%zu(void); ",
+            i
+        );
+    }
+
+    for (size_t i = 0; i < count; i++) {
+        position += (size_t)sprintf(
+            source + position,
+            "void f%zu(void) {} ",
+            i
+        );
+    }
+
+    sprintf(
+        source + position,
+        "int main(void) { return 0; }"
+    );
+
+    return source;
+}
+
 static char *build_parameters(size_t count) {
     char *source = calloc(1, 4096);
     if (source == NULL) return NULL;
@@ -199,6 +229,36 @@ static char *build_unary_expression(size_t operators) {
     return source;
 }
 
+static char *build_nested_unary_expression(size_t operators) {
+    char *source = calloc(1, 4096);
+    if (source == NULL) return NULL;
+
+    size_t position = 0;
+
+    position += (size_t)sprintf(
+        source + position,
+        "int main(void) { return "
+    );
+
+    for (size_t i = 0; i < operators; i++) {
+        source[position++] = '-';
+
+        if (i + 1 < operators) {
+            source[position++] = '(';
+        }
+    }
+
+    source[position++] = '1';
+
+    for (size_t i = 1; i < operators; i++) {
+        source[position++] = ')';
+    }
+
+    sprintf(source + position, "; }");
+
+    return source;
+}
+
 static char *build_token_source(size_t empty_statements) {
     char *source = calloc(1, 8192);
     if (source == NULL) return NULL;
@@ -278,6 +338,24 @@ int main(void) {
     RUN_TEST("33 functions rejected", source, 0);
     free(source);
 
+    source = build_prototypes_and_definitions(31);
+    if (source == NULL) return 2;
+    RUN_TEST(
+        "31 prototypes and definitions plus main accepted",
+        source,
+        1
+    );
+    free(source);
+
+    source = build_prototypes_and_definitions(32);
+    if (source == NULL) return 2;
+    RUN_TEST(
+        "32 prototypes and definitions plus main rejected",
+        source,
+        0
+    );
+    free(source);
+
     puts("\nPARAMETER LIMIT TESTS");
 
     source = build_parameters(6);
@@ -316,14 +394,14 @@ int main(void) {
 
     puts("\nGROUP EXPRESSION DEPTH TESTS");
 
-    source = build_group_expression(15);
-    if (source == NULL) return 2;
-    RUN_TEST("16 expression parser levels accepted", source, 1);
-    free(source);
-
     source = build_group_expression(16);
     if (source == NULL) return 2;
-    RUN_TEST("17 expression parser levels rejected", source, 0);
+    RUN_TEST("16 nested parentheses accepted", source, 1);
+    free(source);
+
+    source = build_group_expression(17);
+    if (source == NULL) return 2;
+    RUN_TEST("17 nested parentheses rejected", source, 0);
     free(source);
 
     puts("\nUNARY EXPRESSION DEPTH TESTS");
@@ -336,6 +414,11 @@ int main(void) {
     source = build_unary_expression(17);
     if (source == NULL) return 2;
     RUN_TEST("17 unary operators rejected", source, 0);
+    free(source);
+
+    source = build_nested_unary_expression(16);
+    if (source == NULL) return 2;
+    RUN_TEST("16 nested unary operators accepted", source, 1);
     free(source);
 
     puts("\nTOKEN LIMIT TESTS");

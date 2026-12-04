@@ -500,7 +500,16 @@ static AstExpr *parse_unary_impl(Parser *parser) {
 }
 
 static AstExpr *parse_unary(Parser *parser) {
-    if (parser->unary_depth > CMINOR_MAX_NESTING_DEPTH) {
+    bool is_unary_operator =
+        check(parser, TOK_PLUS) ||
+        check(parser, TOK_MINUS) ||
+        check(parser, TOK_BANG);
+
+    if (!is_unary_operator) {
+        return parse_unary_impl(parser);
+    }
+
+    if (parser->unary_depth >= CMINOR_MAX_NESTING_DEPTH) {
         set_error(parser, "maximum unary nesting depth of 16 exceeded");
         return NULL;
     }
@@ -676,7 +685,7 @@ static AstExpr *parse_assignment_impl(Parser *parser) {
 }
 
 static AstExpr *parse_assignment(Parser *parser) {
-    if (parser->expression_depth >= CMINOR_MAX_NESTING_DEPTH) {
+    if (parser->expression_depth > CMINOR_MAX_NESTING_DEPTH) {
         set_error(parser, "maximum expression nesting depth of 16 exceeded");
         return NULL;
     }
@@ -1449,28 +1458,39 @@ bool parser_parse(Parser *parser, AstProgram *program) {
         }
     }
 
-    size_t token_count = parser->tokens->count;
-
-    if (token_count > 0 &&
-        parser->tokens->items[token_count - 1].type == TOK_EOF) {
-        token_count--;
-    }
+    size_t token_count = parser->tokens->count - 1;
 
     if (token_count > CMINOR_MAX_TOKENS) {
         set_error(parser, "source exceeds the 4000-token limit");
         return false;
     }
 
+    size_t unique_function_count = 0;
+
     while (!check(parser, TOK_EOF)) {
-        if (program->function_count >= CMINOR_MAX_FUNCTIONS) {
-            set_error(parser, "maximum 32 functions are allowed");
+        AstFunction *function = parse_function(parser);
+
+        if (function == NULL) {
             ast_program_free(program);
             return false;
         }
 
-        AstFunction *function = parse_function(parser);
+        bool is_new_function = true;
 
-        if (function == NULL) {
+        for (size_t i = 0; i < program->function_count; i++) {
+            if (strcmp(
+                    program->functions[i]->name,
+                    function->name
+                ) == 0) {
+                is_new_function = false;
+                break;
+            }
+        }
+
+        if (is_new_function &&
+            unique_function_count >= CMINOR_MAX_FUNCTIONS) {
+            ast_function_free(function);
+            set_error(parser, "maximum 32 unique functions are allowed");
             ast_program_free(program);
             return false;
         }
@@ -1479,7 +1499,7 @@ bool parser_parse(Parser *parser, AstProgram *program) {
             SIZE_MAX / sizeof(AstFunction *)) {
             ast_function_free(function);
             ast_program_free(program);
-            set_error(parser, "too many functions");
+            set_error(parser, "too many function declarations");
             return false;
         }
 
@@ -1497,6 +1517,10 @@ bool parser_parse(Parser *parser, AstProgram *program) {
 
         program->functions = new_functions;
         program->functions[program->function_count++] = function;
+
+        if (is_new_function) {
+            unique_function_count++;
+        }
     }
 
     return true;
