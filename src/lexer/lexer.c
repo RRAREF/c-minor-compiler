@@ -460,6 +460,14 @@ bool lexer_scan_tokens(Lexer *lexer, TokenList *tokens) {
         );
     }
 
+    if (lexer->length > CMINOR_MAX_SOURCE_BYTES) {
+        return set_error(
+            lexer,
+            "SOURCE_TOO_LARGE",
+            "Source file exceeds the 32 KiB limit"
+        );
+    }
+
     while (true) {
         if (!skip_ignored(lexer)) {
             return false;
@@ -472,7 +480,23 @@ bool lexer_scan_tokens(Lexer *lexer, TokenList *tokens) {
         char c = peek(lexer);
 
         if (c == '\0') {
+            if (tokens->count > CMINOR_MAX_TOKENS) {
+                return set_error(
+                    lexer,
+                    "TOO_MANY_TOKENS",
+                    "Source exceeds the 4000-token limit"
+                );
+            }
+
             return add_token(lexer, tokens, TOK_EOF, 0);
+        }
+
+        if (tokens->count >= CMINOR_MAX_TOKENS) {
+            return set_error(
+                lexer,
+                "TOO_MANY_TOKENS",
+                "Source exceeds the 4000-token limit"
+            );
         }
 
         if (c == '#' || (c == '%' && peek_next(lexer) == ':')) {

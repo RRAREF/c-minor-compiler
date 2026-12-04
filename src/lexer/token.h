@@ -1,6 +1,8 @@
 #ifndef CMINOR_TOKEN_H
 #define CMINOR_TOKEN_H
 
+#define CMINOR_MAX_TOKENS 4000
+
 #include <stddef.h>
 #include <stdint.h>
 

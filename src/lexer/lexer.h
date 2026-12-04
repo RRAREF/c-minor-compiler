@@ -6,6 +6,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#define CMINOR_MAX_SOURCE_BYTES (32U * 1024U)
+
 typedef struct {
     const char *source;
     const char *source_path;
