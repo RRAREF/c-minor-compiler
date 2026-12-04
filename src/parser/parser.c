@@ -573,7 +573,9 @@ static AstExpr *parse_binary_level(
             return NULL;
         }
 
-        combined->span = left->span;
+        combined->span.source_path = left->span.source_path;
+        combined->span.start = left->span.start;
+        combined->span.end = right->span.end;
         combined->as.binary.operator = operator;
         combined->as.binary.left = left;
         combined->as.binary.right = right;
@@ -677,7 +679,9 @@ static AstExpr *parse_assignment_impl(Parser *parser) {
         return NULL;
     }
 
-    assignment->span = left->span;
+    assignment->span.source_path = left->span.source_path;
+    assignment->span.start = left->span.start;
+    assignment->span.end = right->span.end;
     assignment->as.assignment.target = left;
     assignment->as.assignment.value = right;
 
