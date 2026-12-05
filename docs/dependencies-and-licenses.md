@@ -15,6 +15,7 @@
 | GCC | 15.2.0 | 4:15.2.0-5ubuntu1 |
 | GNU Make | 4.4.1 | 4.4.1-3 |
 | LLVM llc | 21.1.8 | LLVM package: 1:21.1.6-71 |
+| GNU Binutils (`as`, `ld`) | 2.46 | See `dpkg -s binutils` |
 | Python 3 | 3.14.4 | 3.14.3-0ubuntu2 |
 | Bash | 5.3.9 | Not recorded in this inspection |
 | Git | 2.53.0 | 1:2.53.0-1ubuntu1.2 |
@@ -28,6 +29,7 @@ Executable and package versions are recorded separately because they do not alwa
 | GCC | https://gcc.gnu.org/ |
 | GNU Make | https://www.gnu.org/software/make/ |
 | LLVM | https://llvm.org/ |
+| GNU Binutils | https://www.gnu.org/software/binutils/ |
 | Python | https://www.python.org/ |
 | Bash | https://www.gnu.org/software/bash/ |
 | Git | https://git-scm.com/ |
@@ -35,6 +37,20 @@ Executable and package versions are recorded separately because they do not alwa
 | WSL | https://learn.microsoft.com/windows/wsl/ |
 
 The installed Ubuntu packages were obtained through the Ubuntu package management environment. Exact package repository and installation history should be retained from the local APT configuration if required for submission.
+
+Installation on Ubuntu (network needed only for this step):
+
+    sudo apt install build-essential llvm python3 git
+
+## Backend Version Statement (SRS EXT-004)
+
+- SRS reference release: LLVM `llc` 23.1.3.
+- Release used by this project: LLVM `llc` 21.1.8, same backend family.
+- Target: `x86_64-pc-linux-gnu`.
+- Compatibility evidence: `make test` and `make evidence` run the compiler with
+  this release. Versions are in `docs/evidence/acceptance.versions.txt` and
+  results in `docs/evidence/acceptance.test_results.txt`.
+- Release 23.1.3 has not been tested.
 
 ## 4. License Information
 
@@ -45,6 +61,7 @@ The upstream projects publish their license terms:
 | GCC | GNU GPL; GCC runtime libraries have separate runtime-library licensing terms |
 | GNU Make | GNU GPL |
 | LLVM | Apache License 2.0 with LLVM exceptions |
+| GNU Binutils | GNU GPL |
 | Python | Python Software Foundation License |
 | Bash | GNU GPL |
 | Git | GNU GPL |
@@ -78,8 +95,8 @@ AI assistance was used during development for:
 An AI assistant (Claude, by Anthropic) also wrote code changes that fix review
 findings: IR recursion limit, output-file safety and atomic writing, diagnostic
 categories and locations, parser limits and recovery, two semantic checks,
-internal linkage in the backend, `tests/regression/`, `tests/acceptance/`, `tools/` and the generated
-traceability mapping.
+internal linkage in the backend, `tests/regression/`, `tests/acceptance/`, `tools/`, the generated
+traceability mapping, and the developer report, grammar and version sections of the documentation.
 
 The student is responsible for the submitted source code, testing, verification and understanding of the implementation. This disclosure must follow the course and instructor policy.
 

@@ -26,6 +26,8 @@
 | Backend | tests/backend/ | LLVM IR generation and native execution |
 | Integration | tests/integration/ | Compiler driver and complete source-to-executable tests |
 | Robustness | tests/robustness/ | Distinct malformed-input rejection and timeout checks |
+| Acceptance | tests/acceptance/ | 39 valid programs, 54 invalid programs with category and location, driver behaviour, 300 malformed inputs on a sanitizer build |
+| Regression | tests/regression/ | One case for each corrected defect |
 
 ## 4. Recorded Verification Results
 
@@ -77,6 +79,11 @@ Manual checks verified:
 - Source compilation failure exit status.
 - Existing assembly output preservation after source failure.
 - Failure when the output directory does not exist.
+
+### Acceptance and Regression
+Current results for these suites and all others are recorded by `make evidence`
+in `docs/evidence/acceptance.test_results.txt`. The unwritable-directory case is
+skipped when the tests run as root.
 
 ## 5. SRS Verification Boundaries
 

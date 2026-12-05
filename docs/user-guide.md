@@ -8,7 +8,78 @@ C Minor Compiler is a restricted C Minor compiler implemented in C11. It process
 - ELF object format
 - System V AMD64 ABI
 - Target triple: x86_64-pc-linux-gnu
-- Backend: LLVM llc 21.1.8
+- Backend: LLVM llc 21.1.8 (SRS reference release: 23.1.3; see
+  `docs/dependencies-and-licenses.md`)
+
+## Accepted Grammar
+
+`"x"` is a literal token, `{X}` zero or more, `[X]` optional, `|` alternative.
+
+    program           = { external } ;
+    external          = function_decl | function_def ;
+    return_type       = "int" | "void" ;
+    function_decl     = return_type identifier "(" prototype_params ")" ";" ;
+    function_def      = return_type identifier "(" definition_params ")" block ;
+    prototype_params  = "void" | prototype_param { "," prototype_param } ;
+    prototype_param   = "int" [ identifier ] ;
+    definition_params = "void" | definition_param { "," definition_param } ;
+    definition_param  = "int" identifier ;
+    local_decl        = "int" identifier [ "=" assignment_expr ] ";" ;
+    block             = "{" { block_item } "}" ;
+    block_item        = local_decl | statement ;
+    statement         = block | expr_stmt | if_stmt | while_stmt | for_stmt
+                      | "break" ";" | "continue" ";"
+                      | "return" [ assignment_expr ] ";" ;
+    expr_stmt         = [ assignment_expr ] ";" ;
+    if_stmt           = "if" "(" assignment_expr ")" statement
+                        [ "else" statement ] ;
+    while_stmt        = "while" "(" assignment_expr ")" statement ;
+    for_stmt          = "for" "(" for_init [ assignment_expr ] ";"
+                        [ assignment_expr ] ")" statement ;
+    for_init          = local_decl | [ assignment_expr ] ";" ;
+    assignment_expr   = logical_or [ "=" assignment_expr ] ;
+    logical_or        = logical_and { "||" logical_and } ;
+    logical_and       = equality { "&&" equality } ;
+    equality          = relational { ( "==" | "!=" ) relational } ;
+    relational        = additive { ( "<" | "<=" | ">" | ">=" ) additive } ;
+    additive          = multiplicative { ( "+" | "-" ) multiplicative } ;
+    multiplicative    = unary { ( "*" | "/" | "%" ) unary } ;
+    unary             = ( "+" | "-" | "!" ) unary | primary ;
+    primary           = integer_literal | identifier [ "(" [ arg_list ] ")" ]
+                      | "(" assignment_expr ")" ;
+    arg_list          = assignment_expr { "," assignment_expr } ;
+    identifier        = ( letter | "_" ) { letter | digit | "_" } ;
+    integer_literal   = "0" | nonzero_digit { digit } ;
+
+## Language Rules
+
+- The only value type is signed 32-bit `int`; `void` is only a return type or
+  the empty parameter list `(void)`.
+- Exactly one `int main(void)`. Functions take 0 to 6 `int` parameters, are
+  declared before use, and every declared function is defined in the same file.
+- One name per declaration. Inner blocks may shadow outer names.
+- Assignment needs a local or parameter on the left.
+- Operands and arguments are evaluated left to right; `&&` and `||`
+  short-circuit.
+- Every `int` function ends with a top-level `return` with an expression.
+- Integer literals are decimal, 0 to 2147483647.
+- Overflow, division by zero, `INT_MIN / -1` and reading an uninitialized
+  variable are undefined.
+- A program reports its result only through the exit status of `main`.
+
+## Not Supported
+
+These are outside C Minor (they may be valid in standard C):
+
+- types such as `char`, `float`, `double`, `unsigned`, `bool`; pointers, arrays,
+  structures and global variables
+- hexadecimal, octal, binary, suffixed and floating literals; strings and
+  character literals
+- `++`, `--`, compound assignment, bitwise and shift operators, `?:`, casts,
+  the comma operator
+- `do`-`while`, `switch`, `goto`, labels
+- variadic functions, function pointers, external or library calls
+- preprocessing directives and backslash-newline splicing
 
 ## Build
 From the repository root:

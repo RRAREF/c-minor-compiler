@@ -6,7 +6,7 @@ A student-developed restricted C Minor compiler implemented in C11.
 - Linux x86-64
 - System V AMD64 ABI
 - ELF
-- LLVM llc 21.1.8
+- LLVM llc 21.1.8 (SRS reference 23.1.3; see docs/dependencies-and-licenses.md)
 - Target triple: x86_64-pc-linux-gnu
 
 ## Compiler Pipeline
@@ -44,7 +44,7 @@ Link and run:
 ## Tests
 
     make test
-    bash tests/backend/run_tests.sh
+    make evidence
 
 ## Project Structure
 
@@ -59,4 +59,4 @@ Link and run:
 
 ## Status
 
-Lexer, parser, semantic analysis, student IR, IR validation, LLVM emission and CLI have been implemented. Full SRS acceptance verification and final release checks remain in progress.
+Lexer, parser, semantic analysis, student IR, IR validation, LLVM emission and CLI have been implemented. Automated tests are run with `make test`. Requirements that still need inspection or student action are listed in docs/requirements/traceability.md.
