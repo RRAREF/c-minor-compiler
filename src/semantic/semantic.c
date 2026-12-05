@@ -337,13 +337,18 @@ static SemanticSymbol *declare_variable(
     AstType type,
     AstSourceSpan span
 ) {
-    if (find_in_scope(context->scope, name) != NULL) {
+    const SemanticSymbol *earlier = find_in_scope(context->scope, name);
+
+    if (earlier != NULL) {
         (void)add_diagnostic(
             context->result,
             SEMANTIC_DIAGNOSTIC_NAME_ERROR,
             span,
-            "duplicate declaration of '%s' in the same scope",
-            name
+            "duplicate declaration of '%s' in the same scope "
+            "(previous declaration at line %zu, column %zu)",
+            name,
+            earlier->span.start.line,
+            earlier->span.start.column
         );
         return NULL;
     }
@@ -540,6 +545,18 @@ static AstExprType analyze_expression(
                         context, argument, "a function argument"
                     );
                 }
+            }
+
+            if (resolve_variable(context->scope,
+                                 expression->as.call.callee) != NULL) {
+                (void)add_diagnostic(
+                    context->result,
+                    SEMANTIC_DIAGNOSTIC_CALL_ERROR,
+                    expression->span,
+                    "'%s' is a variable here and cannot be called",
+                    expression->as.call.callee
+                );
+                break;
             }
 
             if (function == NULL) {
@@ -975,6 +992,30 @@ static void analyze_function_definition(
     }
 }
 
+/* Definitions get this check from their parameter scope. */
+static void check_prototype_parameters(
+    SemanticResult *result,
+    const AstFunction *function
+) {
+    for (size_t i = 1; i < function->parameter_count; i++) {
+        const char *name = function->parameters[i].name;
+
+        for (size_t j = 0; name != NULL && j < i; j++) {
+            if (function->parameters[j].name != NULL &&
+                strcmp(name, function->parameters[j].name) == 0) {
+                (void)add_diagnostic(
+                    result,
+                    SEMANTIC_DIAGNOSTIC_NAME_ERROR,
+                    function->parameters[i].span,
+                    "duplicate parameter name '%s'",
+                    name
+                );
+                break;
+            }
+        }
+    }
+}
+
 static void validate_main(
     SemanticResult *result,
     const AstProgram *program
@@ -1059,6 +1100,10 @@ bool semantic_analyze(
                 "invalid function node in AST"
             );
             continue;
+        }
+
+        if (!function->is_definition) {
+            check_prototype_parameters(result, function);
         }
 
         SemanticSymbol *symbol = register_function(result, function);

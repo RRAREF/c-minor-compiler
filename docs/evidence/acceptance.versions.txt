@@ -1,0 +1,28 @@
+generated: 2026-12-05 14:12 UTC
+Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+GNU assembler (GNU Binutils for Ubuntu) 2.46
+GNU Make 4.4.1
+Ubuntu LLVM version 21.1.8
+C Minor Compiler capabilities
+Implementation language: C11
+Target: x86_64-pc-linux-gnu
+Object format: ELF
+ABI: System V AMD64
+Backend: LLVM llc
+Installed backend version: LLVM version 21.1.8
+C Minor language profile: SRS 1.0
+Source extensions: .cm, .c
+Maximum source size: 32768 bytes
+Maximum source line length: 2048 characters
+Maximum tokens: 4000
+Maximum block nesting: 16
+Maximum expression nesting: 16
+Maximum user functions: 32
+Maximum function parameters: 6
+Maximum local declarations per block: 64
+Preprocessing: unsupported
+Optional language extensions: none
+Student IR: supported
+LLVM textual IR emission: supported
+Native assembly emission: supported

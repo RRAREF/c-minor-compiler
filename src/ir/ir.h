@@ -12,6 +12,9 @@
 #define IR_NO_VARIABLE UINT32_MAX
 #define IR_NO_LABEL UINT32_MAX
 #define IR_NO_INDEX SIZE_MAX
+/* Only a stack guard: a 4000-token program cannot build a deeper AST.
+   Source nesting limits are enforced by the parser. */
+#define IR_MAX_RECURSION_DEPTH 4096
 
 typedef uint32_t IrTempId;
 typedef uint32_t IrVariableId;

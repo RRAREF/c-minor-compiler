@@ -272,7 +272,7 @@ static bool scan_number(Lexer *lexer, TokenList *tokens) {
     const char *text = lexer->source + lexer->start;
 
     if (text[0] == '0' && length > 1) {
-        return set_error(lexer, "LEXICAL_ERROR",
+        return set_error(lexer, "UNSUPPORTED_FEATURE",
                          "Leading zeros and non-decimal literals are not supported");
     }
 
@@ -282,14 +282,14 @@ static bool scan_number(Lexer *lexer, TokenList *tokens) {
         char c = text[i];
 
         if (!is_ascii_digit(c)) {
-            return set_error(lexer, "LEXICAL_ERROR",
+            return set_error(lexer, "UNSUPPORTED_FEATURE",
                              "Unsupported integer literal format");
         }
 
         unsigned int digit = (unsigned int)(c - '0');
 
         if (value > (UINT64_C(2147483647) - digit) / 10) {
-            return set_error(lexer, "LEXICAL_ERROR",
+            return set_error(lexer, "UNSUPPORTED_FEATURE",
                              "Integer literal exceeds signed 32-bit range");
         }
 
@@ -442,6 +442,10 @@ static bool scan_operator(Lexer *lexer, TokenList *tokens) {
             return set_error(lexer, "UNSUPPORTED_FEATURE",
                              "Bitwise OR is not supported");
 
+        case '[':
+        case ']':
+        case '.':
+        case ':':
         case '^':
         case '~':
         case '?':

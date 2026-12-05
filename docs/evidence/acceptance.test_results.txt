@@ -1,0 +1,737 @@
+make[1]: Entering directory '/home/aref/c-minor-compiler'
+===== tests/backend/run_tests.sh =====
+===== Building backend pipeline test =====
+
+===== Generating LLVM IR =====
+Lexer, parser, semantic analysis, student IR and LLVM emission passed.
+
+===== Verifying LLVM IR with llc =====
+Ubuntu LLVM version 21.1.8
+
+===== Linking native executable =====
+
+===== Running acceptance executable =====
+[PASS] Appendix B.3 behavior and recursive function execution
+ALL BACKEND PIPELINE TESTS PASSED
+===== tests/integration/run_tests.sh =====
+===== B1_precedence_comments =====
+PASS: B1_precedence_comments (exit 0)
+===== B2_prototype_recursion =====
+PASS: B2_prototype_recursion (exit 0)
+===== B4_void_function_calls =====
+PASS: B4_void_function_calls (exit 0)
+
+Passed: 3
+Failed: 0
+ALL INTEGRATION ACCEPTANCE TESTS PASSED
+===== tests/ir/run_tests.sh =====
+===== Building IR memory tests =====
+
+===== Running IR memory tests =====
+[PASS] Program source path initializes to NULL
+[PASS] Function array initializes to NULL
+[PASS] Function count initializes to zero
+[PASS] Empty program can be freed
+[PASS] Free resets function count
+[PASS] Program contains one function
+[PASS] Function name is stored
+[PASS] Variable name is stored
+[PASS] Call callee is stored
+[PASS] Call argument is stored
+[PASS] Free releases program source path
+[PASS] Free releases function array
+[PASS] Free resets program
+[PASS] Repeated free is safe
+[PASS] Reinitialized program can be freed
+[PASS] NULL program free is safe
+
+Passed: 16
+Failed: 0
+
+===== Building IR lowering tests =====
+
+===== Running IR lowering tests =====
+[PASS] Source is tokenized successfully
+[PASS] Source is parsed successfully
+[PASS] Semantic analysis succeeds
+[PASS] Program is lowered to student IR
+[PASS] Only three function definitions are emitted
+[PASS] IR program preserves source path
+[PASS] First IR function is helper
+[PASS] Helper return type is int
+[PASS] Helper has one IR parameter
+[PASS] Helper has one IR variable
+[PASS] Parameter span uses IR-owned source path
+[PASS] Parameter name is preserved
+[PASS] Parameter kind is preserved
+[PASS] Parameter index is zero
+[PASS] Parameter ID maps to its IR variable
+[PASS] Parameter keeps semantic symbol index
+[PASS] Helper emits CONST and RETURN
+[PASS] Integer literal emits CONST
+[PASS] CONST span uses IR-owned source path
+[PASS] RETURN span uses IR-owned source path
+[PASS] CONST contains a constant operand
+[PASS] Grouped integer value is preserved
+[PASS] Helper emits RETURN
+[PASS] Helper returns a temporary
+[PASS] RETURN uses the CONST result
+[PASS] Void function is emitted
+[PASS] Void return type is preserved
+[PASS] Void function emits one instruction
+[PASS] Void return emits RETURN
+[PASS] Void RETURN has no operand
+[PASS] Main function is emitted
+[PASS] Main return type is int
+[PASS] Main emits CONST and RETURN
+[PASS] Main integer literal emits CONST
+[PASS] Main return constant is zero
+[PASS] Main emits RETURN
+[PASS] Arithmetic source is tokenized
+[PASS] Arithmetic source is parsed
+[PASS] Arithmetic source passes semantic analysis
+[PASS] Arithmetic expression lowers to student IR
+[PASS] Arithmetic emits expected instruction count
+[PASS] Arithmetic allocates unique temporary results
+[PASS] Arithmetic instructions preserve evaluation order
+[PASS] Unary plus lowers correctly
+[PASS] Unary minus lowers correctly
+[PASS] All five arithmetic binary operators lower correctly
+[PASS] Arithmetic constants are preserved
+[PASS] Return uses the final arithmetic result
+[PASS] Valid source passes semantic analysis
+[PASS] Test injects an unsupported AST statement kind
+[PASS] Unsupported AST statement is rejected by IR lowering
+[PASS] Failed lowering preserves existing IR
+[PASS] Existing IR function data remains intact
+
+Passed: 53
+Failed: 0
+
+===== Building IR variable tests =====
+
+===== Running IR variable tests =====
+[PASS] Variable arithmetic source is tokenized
+[PASS] Variable arithmetic source is parsed
+[PASS] Variable arithmetic source passes semantic analysis
+[PASS] Variable arithmetic source lowers to student IR
+[PASS] Two local variables are registered
+[PASS] First local variable has ID zero
+[PASS] Second local variable has ID one
+[PASS] First variable name is preserved
+[PASS] Second variable name is preserved
+[PASS] Both variables have LOCAL kind
+[PASS] Variables preserve distinct semantic identities
+[PASS] Expected eleven IR instructions are generated
+[PASS] Initializer emits CONST
+[PASS] Initializer constant value is preserved
+[PASS] Initializer stores into variable x
+[PASS] Addition loads variable x
+[PASS] Addition emits constant operand three
+[PASS] Variable expression emits BINARY ADD
+[PASS] Addition uses the loaded variable as its left operand
+[PASS] Addition uses the constant temporary as its right operand
+[PASS] Addition result is stored into variable y
+[PASS] Store uses the addition result
+[PASS] Multiplication loads variable x
+[PASS] Multiplication emits constant operand two
+[PASS] Variable expression emits BINARY MUL
+[PASS] Multiplication uses the loaded variable as its left operand
+[PASS] Multiplication uses the constant temporary as its right operand
+[PASS] Multiplication result is stored into variable y
+[PASS] Assignment store uses the multiplication result
+[PASS] Function emits RETURN
+[PASS] Assignment expression returns its multiplication value
+
+Passed: 31
+Failed: 0
+
+==============================
+
+===== Building IR comparison tests =====
+
+===== Running IR comparison tests =====
+[PASS] Comparison source is tokenized
+[PASS] Comparison source is parsed
+[PASS] Comparison source passes semantic analysis
+[PASS] Comparison source lowers to student IR
+[PASS] Expected twenty-nine IR instructions are generated
+[PASS] Comparison operator maps to the correct IR operation
+[PASS] Comparison produces a result temporary
+[PASS] Comparison uses two evaluated operands
+[PASS] Comparison operator maps to the correct IR operation
+[PASS] Comparison produces a result temporary
+[PASS] Comparison uses two evaluated operands
+[PASS] Comparison operator maps to the correct IR operation
+[PASS] Comparison produces a result temporary
+[PASS] Comparison uses two evaluated operands
+[PASS] Comparison operator maps to the correct IR operation
+[PASS] Comparison produces a result temporary
+[PASS] Comparison uses two evaluated operands
+[PASS] Comparison operator maps to the correct IR operation
+[PASS] Comparison produces a result temporary
+[PASS] Comparison uses two evaluated operands
+[PASS] Comparison operator maps to the correct IR operation
+[PASS] Comparison produces a result temporary
+[PASS] Comparison uses two evaluated operands
+[PASS] Logical NOT lowers to UNARY LOGICAL_NOT
+[PASS] Logical NOT uses an evaluated operand
+[PASS] Nested equality comparison lowers correctly
+[PASS] Logical NOT after comparison lowers correctly
+[PASS] RETURN uses the logical NOT result
+
+Passed: 28
+Failed: 0
+
+===== Building IR call tests =====
+
+===== Running IR call tests =====
+[PASS] Call source is tokenized
+[PASS] Call source is parsed
+[PASS] Call source passes semantic analysis
+[PASS] Function calls lower to student IR
+[PASS] All three function definitions are emitted
+[PASS] Void callee is present in IR
+[PASS] Integer callee is present in IR
+[PASS] Caller function is present in IR
+[PASS] Void callee return type is preserved
+[PASS] Void callee emits its RETURN instruction
+[PASS] Integer callee return type is preserved
+[PASS] Integer callee preserves both parameters
+[PASS] Void function call emits IR_INST_CALL
+[PASS] Zero-argument call preserves its empty argument list
+[PASS] Zero-argument call does not allocate an argument array
+[PASS] Void call does not allocate a result temporary
+[PASS] Integer function call emits IR_INST_CALL
+[PASS] Call preserves the exact argument count
+[PASS] Call owns an argument array
+[PASS] Integer call allocates a result temporary
+[PASS] First call argument is evaluated and ordered as 19
+[PASS] Second call argument is evaluated and ordered as 23
+[PASS] Caller emits a RETURN instruction
+[PASS] RETURN uses the integer call result
+
+Passed: 24
+Failed: 0
+
+===== Building IR call order tests =====
+
+===== Running IR call order tests =====
+[PASS] Nested call source is tokenized
+[PASS] Nested call source is parsed
+[PASS] Nested call source passes semantic analysis
+[PASS] Nested calls lower to student IR
+[PASS] Main function is present in IR
+[PASS] Three calls are emitted for the nested expression
+[PASS] First argument function is called first
+[PASS] Second argument function is called second
+[PASS] Outer function is called after both arguments
+[PASS] All integer calls produce result temporaries
+[PASS] Outer call preserves both nested arguments
+[PASS] First outer argument uses the first nested result
+[PASS] Second outer argument uses the second nested result
+[PASS] RETURN uses the outer function call result
+
+Passed: 14
+Failed: 0
+
+===== Building IR control-flow tests =====
+
+===== Running IR control-flow tests =====
+===== IR control-flow tests =====
+
+[PASS] For loop with declaration, break, and continue lowers successfully
+[PASS] For loop emits a conditional BRANCH
+[PASS] For loop and two nested if statements emit three BRANCH instructions
+[PASS] Continue, break, and loop-back emit three JUMP instructions
+[PASS] Continue targets update, break targets exit, and loop-back targets condition
+
+[PASS] For loop with omitted initializer, condition, and update lowers successfully
+[PASS] Omitted for condition lowers to constant true
+[PASS] Break in an infinite for loop targets its exit label
+
+[PASS] Nested while and for loops with break and continue lower successfully
+[PASS] Nested loops emit separate conditional BRANCH instructions
+[PASS] Inner break exits the inner loop and outer continue targets the outer condition
+
+Passed: 11
+Failed: 0
+
+===== Building IR logical tests =====
+
+===== Running IR logical tests =====
+[PASS] Logical source is tokenized
+[PASS] Logical source is parsed
+[PASS] Logical source passes semantic analysis
+[PASS] Logical expressions lower to student IR
+[PASS] Main function is present in IR
+[PASS] AND and OR each emit a short-circuit branch
+[PASS] AND and OR emit RHS, short-path, and join labels
+[PASS] Short-circuit paths jump to their join labels
+[PASS] Both RHS function calls are represented
+[PASS] Both logical results are normalized
+[PASS] Each logical expression has a temporary result variable
+[PASS] Short paths and RHS paths store logical results
+[PASS] Each logical branch appears before its RHS call
+
+Passed: 13
+Failed: 0
+
+===== Building IR validation tests =====
+
+===== Running IR validation tests =====
+[PASS] Valid basic IR is accepted
+[PASS] Duplicate temporary definition is rejected
+[PASS] Temporary used before definition is rejected
+[PASS] Invalid variable reference is rejected
+[PASS] Single valid label is accepted
+[PASS] Duplicate label definition is rejected
+[PASS] Missing label definition is rejected
+[PASS] Invalid jump destination is rejected
+[PASS] Invalid branch destination is rejected
+[PASS] Call without a callee is rejected
+[PASS] Call with missing argument storage is rejected
+[PASS] Unregistered parameter variable is rejected
+[PASS] Invalid operand kind is rejected
+[PASS] Invalid unary operator is rejected
+[PASS] Invalid binary operator is rejected
+[PASS] Integer return without a value is rejected
+[PASS] Void return with a value is rejected
+[PASS] Invalid instruction kind is rejected
+[PASS] Call with more than six arguments is rejected
+[PASS] Call with invalid argument operand is rejected
+[PASS] NULL program is rejected
+
+Passed: 21
+Failed: 0
+ ALL IR TESTS PASSED
+==============================
+===== tests/lexer/run_tests.sh =====
+===== lexer_smoke_test =====
+INT              int        1:1
+IDENTIFIER       main       1:5
+LPAREN           (          1:9
+VOID             void       1:10
+RPAREN           )          1:14
+LBRACE           {          1:16
+INT              int        2:5
+IDENTIFIER       x          2:9
+ASSIGN           =          2:11
+INT_LITERAL      10         2:13
+SEMICOLON        ;          2:15
+IDENTIFIER       x          3:5
+ASSIGN           =          3:7
+IDENTIFIER       x          3:9
+PLUS             +          3:11
+INT_LITERAL      2          3:13
+SEMICOLON        ;          3:14
+RETURN           return     4:5
+IDENTIFIER       x          4:12
+SEMICOLON        ;          4:13
+RBRACE           }          5:1
+EOF                         6:1
+
+Total tokens: 22
+===== LEXER SMOKE TEST PASSED =====
+===== lexer_error_test =====
+PASS: 012                    -> UNSUPPORTED_FEATURE
+PASS: 0x10                   -> UNSUPPORTED_FEATURE
+PASS: 2147483648             -> UNSUPPORTED_FEATURE
+PASS: 123abc                 -> UNSUPPORTED_FEATURE
+PASS: ++                     -> UNSUPPORTED_FEATURE
+PASS: #include <stdio.h>     -> UNSUPPORTED_PREPROCESSING_DIRECTIVE
+PASS: /* unfinished          -> LEXICAL_ERROR
+PASS: "hello"                -> UNSUPPORTED_FEATURE
+
+8/8 invalid input tests passed.
+===== lexer_operator_test =====
+All 44 expected tokens matched.
+Comment handling and operator recognition passed.
+===== lexer_integer_test =====
+All 7 integer boundary tests passed.
+===== lexer_position_test =====
+All token line/column positions are correct.
+===== lexer_edge_test =====
+PASS: CRLF newline
+PASS: Directive symbols inside block comment
+PASS: Directive symbols inside line comment
+PASS: Hash directive
+PASS: Digraph directive
+PASS: Hash after a token
+PASS: LF line splicing
+PASS: CRLF line splicing
+
+All 8 edge tests passed.
+===== lexer_unsupported_test =====
+PASS: Reserved word -> UNSUPPORTED_FEATURE
+PASS: Unknown character -> LEXICAL_ERROR
+PASS: Character literal -> UNSUPPORTED_FEATURE
+PASS: Unsupported operator -> UNSUPPORTED_FEATURE
+PASS: Non-ASCII character -> UNSUPPORTED_FEATURE
+
+All 5 unsupported-input tests passed.
+===== lexer_null_test =====
+PASS: Empty input produces EOF.
+PASS: NULL source rejected safely: error[INTERNAL_ERROR]: Source input must not be NULL at <input>:1:1
+===== lexer_keyword_test =====
+All 50 reserved words rejected correctly.
+All 9 supported keywords recognized correctly.
+===== lexer_malformed_number_test =====
+All 9 malformed integer tests passed.
+===== lexer_capacity_test =====
+PASS: 4000 identifier tokens accepted
+PASS: 4001 identifier tokens rejected
+PASS: 2048-character source line accepted
+PASS: 2049-character source line rejected
+
+Lexer capacity tests: 4/4 passed.
+===== lexer_newline_test =====
+PASS: LF accepted
+PASS: CRLF accepted
+PASS: Standalone CR rejected
+3/3 newline tests passed.
+===== lexer_diagnostic_test =====
+PASS: severity, category, message, path, line and column
+
+================================
+ALL 13 LEXER TESTS PASSED
+================================
+===== tests/parser/run_tests.sh =====
+[1/7] Building AST memory test...
+[2/7] Building parser integration test...
+[3/7] Building parser positive test...
+[4/7] Building parser negative test...
+[5/7] Building parser limits test...
+[6/7] Building parser EOF test...
+[7/8] Building parser source span test...
+[8/8] Building parser diagnostic test...
+
+==================================
+ Running Parser Tests
+==================================
+
+AST MEMORY TEST
+
+PARSER INTEGRATION TEST
+Parser integration test passed.
+Functions, parameters, declarations, loops, conditionals,
+function calls, and return statements parsed successfully.
+AST and lexer memory cleanup completed.
+
+PARSER POSITIVE TEST
+PASS: Accepted valid input 1: Minimal main
+PASS: Accepted valid input 2: Empty function body
+PASS: Accepted valid input 3: Void function
+PASS: Accepted valid input 4: Function prototype
+PASS: Accepted valid input 5: Unnamed prototype parameter
+PASS: Accepted valid input 6: Named prototype parameter
+PASS: Accepted valid input 7: Multiple parameters
+PASS: Accepted valid input 8: Function definition with parameter
+PASS: Accepted valid input 9: Multiple function definitions
+PASS: Accepted valid input 10: Local declaration
+PASS: Accepted valid input 11: Initialized declaration
+PASS: Accepted valid input 12: Multiple local declarations
+PASS: Accepted valid input 13: Nested block
+PASS: Accepted valid input 14: Empty statement
+PASS: Accepted valid input 15: Expression statement
+PASS: Accepted valid input 16: If statement
+PASS: Accepted valid input 17: If else statement
+PASS: Accepted valid input 18: Nested if statement
+PASS: Accepted valid input 19: While loop
+PASS: Accepted valid input 20: Empty for loop
+PASS: Accepted valid input 21: For loop with declaration
+PASS: Accepted valid input 22: For loop with expression initializer
+PASS: Accepted valid input 23: For loop with empty condition
+PASS: Accepted valid input 24: Break statement
+PASS: Accepted valid input 25: Continue statement
+PASS: Accepted valid input 26: Return without expression
+PASS: Accepted valid input 27: Zero argument function call
+PASS: Accepted valid input 28: Multiple call arguments
+PASS: Accepted valid input 29: Unary expressions
+PASS: Accepted valid input 30: Arithmetic precedence
+PASS: Accepted valid input 31: Relational and equality operators
+PASS: Accepted valid input 32: Grouped expression
+PASS: Accepted valid input 33: Right associative assignment
+PASS: Accepted valid input 34: Logical operators
+PASS: Accepted valid input 35: Nested function calls
+
+Parser positive tests: 35/35 passed.
+All valid syntax cases were accepted successfully.
+
+PARSER NEGATIVE TEST
+PASS: Rejected invalid input 1: Empty function parameter syntax
+PASS: Rejected invalid input 2: Missing function closing parenthesis
+PASS: Rejected invalid input 3: Missing function opening brace
+PASS: Rejected invalid input 4: Missing function closing brace
+PASS: Rejected invalid input 5: Missing local declaration semicolon
+PASS: Rejected invalid input 6: Missing variable initializer
+PASS: Rejected invalid input 7: Missing return semicolon
+PASS: Rejected invalid input 8: Missing if opening parenthesis
+PASS: Rejected invalid input 9: Missing if condition
+PASS: Rejected invalid input 10: Missing while condition
+PASS: Rejected invalid input 11: Missing while closing parenthesis
+PASS: Rejected invalid input 12: Missing for initializer semicolon
+PASS: Rejected invalid input 13: Missing for closing parenthesis
+PASS: Rejected invalid input 14: Missing break semicolon
+PASS: Rejected invalid input 15: Unexpected expression after break
+PASS: Rejected invalid input 16: Unexpected expression after continue
+PASS: Rejected invalid input 17: Trailing comma in function arguments
+PASS: Rejected invalid input 18: Leading comma in function arguments
+PASS: Rejected invalid input 19: Missing function call closing parenthesis
+PASS: Rejected invalid input 20: Comma operator is unsupported
+PASS: Rejected invalid input 21: Unary operator without operand
+PASS: Rejected invalid input 22: Binary operator without right operand
+PASS: Rejected invalid input 23: Missing grouped expression closing parenthesis
+PASS: Rejected invalid input 24: Unexpected adjacent expressions
+PASS: Rejected invalid input 25: Unexpected token after function definition
+
+Parser negative tests: 25/25 passed.
+All invalid syntax cases were rejected successfully.
+
+PARSER LIMITS TEST
+
+FUNCTION LIMIT TESTS
+PASS: 32 functions accepted
+PASS: 33 functions rejected
+PASS: 31 prototypes and definitions plus main accepted
+PASS: 32 prototypes and definitions plus main rejected
+
+PARAMETER LIMIT TESTS
+PASS: 6 parameters accepted
+PASS: 7 parameters rejected
+
+LOCAL DECLARATION LIMIT TESTS
+PASS: 64 local declarations accepted
+PASS: 65 local declarations rejected
+
+BLOCK NESTING TESTS
+PASS: 16 nested block levels accepted
+PASS: 17 nested block levels rejected
+
+GROUP EXPRESSION DEPTH TESTS
+PASS: 16 nested parentheses accepted
+PASS: 17 nested parentheses rejected
+
+UNARY EXPRESSION DEPTH TESTS
+PASS: 16 unary operators accepted
+PASS: 17 unary operators rejected
+PASS: 16 nested unary operators accepted
+
+TOKEN LIMIT TESTS
+PASS: 4000 tokens accepted
+PASS: 4001 tokens rejected
+
+SOURCE SIZE LIMIT TESTS
+PASS: 32 KiB source accepted
+PASS: 32 KiB plus one byte rejected
+
+Parser limit tests: 19/19 passed.
+All parser boundary tests passed.
+
+PARSER EOF TEST
+PASS: Missing EOF token rejected
+PASS: Early EOF token rejected
+
+EOF tests: 2/2 passed.
+
+PARSER SOURCE SPAN TEST
+Parser source span tests passed.
+
+PARSER DIAGNOSTIC TEST
+PASS: severity, category, file path, line and column
+Diagnostic: error[SYNTAX_ERROR]: expected expression at parser_diagnostic_test.cm:1:29
+
+==================================
+ ALL 8 PARSER TEST SUITES PASSED
+==================================
+===== tests/regression/run_tests.sh =====
+PASS: long operator chain
+PASS: long logical chain
+PASS: 16 parentheses after =
+PASS: user function named _start
+PASS: 17 parentheses
+PASS: variable hides function
+PASS: duplicate prototype parameter
+PASS: array
+PASS: pointer
+PASS: global variable
+PASS: hexadecimal literal
+PASS: literal out of range
+PASS: missing main location
+PASS: NUL byte
+PASS: independent syntax errors
+PASS: -o input is refused
+PASS: -o input is refused for backend IR
+PASS: compile prints nothing on stdout
+PASS: output is not owner-only
+PASS: missing llc
+PASS: missing input has IO_ERROR
+PASS: bad option has COMMAND_ERROR
+PASS: installed llc version reported
+
+Regression: 23 passed, 0 failed
+===== tests/robustness/run_tests.sh =====
+
+Distinct malformed inputs: 100
+Malformed inputs passed: 100/100
+Failed: 0
+ALL 100 DISTINCT ROBUSTNESS TESTS PASSED
+===== tests/semantic/run_tests.sh =====
+===== Building semantic analysis tests =====
+
+===== Running semantic analysis tests =====
+================================
+ Semantic Analysis Tests
+================================
+
+[PASS] Valid minimal main
+[PASS] Valid local variable
+[PASS] Valid nested shadowing
+[PASS] Valid variable resolution
+[PASS] Valid for declaration scope
+[PASS] Valid while and break
+[PASS] Valid continue inside loop
+[PASS] Valid function prototype and call
+[PASS] Valid recursive function
+[PASS] Valid void function call as statement
+[PASS] Reject undeclared variable
+[PASS] Reject duplicate local declaration
+[PASS] Reject variable outside for scope
+[PASS] Reject assignment to integer literal
+[PASS] Reject void call used as value
+[PASS] Reject undeclared function
+[PASS] Reject call with wrong argument count
+[PASS] Reject call before declaration
+[PASS] Reject break outside loop
+[PASS] Reject continue outside loop
+[PASS] Reject int function without final return
+[PASS] Reject void return value
+[PASS] Reject int function empty return
+[PASS] Reject declared function without definition
+[PASS] Reject incompatible function declaration
+[PASS] Valid prototype and definition with different parameter names
+[PASS] Valid mutual recursion with prior prototypes
+[PASS] Valid parameter shadowing in nested block
+[PASS] Valid grouped identifier assignment
+[PASS] Valid break and continue in nested loops
+[PASS] Reject duplicate parameter names
+[PASS] Reject local declaration duplicating parameter
+[PASS] Reject void call as while condition
+[PASS] Reject void call as function argument
+[PASS] Reject void call as assignment value
+[PASS] Reject nested block return as final top-level return
+[PASS] Reject main with parameters
+[PASS] Reject duplicate function definition
+[PASS] Reject function declaration parameter count mismatch
+[PASS] Reject void main return type
+[PASS] Reject void call as int return expression
+[PASS] Incompatible definition remains undefined
+
+================================
+Passed: 42
+Failed: 0
+================================
+
+===== Building semantic API tests =====
+
+===== Running semantic API tests =====
+[PASS] API test source passes lexer
+[PASS] API test source passes parser
+[PASS] API test source passes semantic analysis
+[PASS] Semantic result exposes all six symbols
+[PASS] Semantic result exposes all three lexical scopes
+[PASS] Function symbol helper is discoverable
+[PASS] Function symbol main is discoverable
+[PASS] Function symbol kind has a stable name
+[PASS] Function signature exposes its parameter count
+[PASS] Function signature exposes parameter type
+[PASS] Function definition status is exposed
+[PASS] Main signature and definition status are exposed
+[PASS] Prototype and definition reference the same function symbol
+[PASS] Function scope is a root lexical scope
+[PASS] Nested block exposes its parent and depth
+[PASS] Main has an independent function scope
+[PASS] Function scope exposes parameter and local symbols
+[PASS] Nested scope exposes its local symbol
+[PASS] Main scope exposes its local symbol
+[PASS] Parameter symbol exposes its name and kind
+[PASS] Nested variable symbol exposes its name and kind
+[PASS] AST parameter references its semantic parameter symbol
+[PASS] AST local declaration references its variable symbol
+[PASS] Shadowed declaration references a distinct variable symbol
+[PASS] Identifier expression resolves to its parameter declaration
+[PASS] Identifier expression resolves to the correct outer variable
+[PASS] Function call expression resolves to its function symbol
+[PASS] Main variable declaration and identifier use share one symbol
+[PASS] Resolved parameter expression is an int lvalue
+[PASS] Integer function call has int type and is not an lvalue
+[PASS] Symbol pointer can be mapped to its result index
+[PASS] Function symbol exposes its declaration source location
+[PASS] Scope exposes its source location
+[PASS] Out-of-range symbol index returns NULL
+[PASS] Out-of-range scope index returns NULL
+[PASS] Null symbol inspection is safe
+[PASS] Null scope inspection is safe
+[PASS] Invalid parameter type inspection is rejected
+[PASS] Invalid symbol index lookup is rejected
+
+Passed: 39
+Failed: 0
+
+===== Building expression annotation tests =====
+
+===== Running expression annotation tests =====
+[PASS] Expression test source passes lexer
+[PASS] Expression test source passes parser
+[PASS] Expression test source passes semantic analysis
+[PASS] Integer literal has int type and is not an lvalue
+[PASS] Grouped identifier preserves int lvalue and symbol
+[PASS] Unary expression has int type and is not an lvalue
+[PASS] Binary expression has int type and is not an lvalue
+[PASS] Assignment expression has int type and is not an lvalue
+[PASS] Void function call has void type and is not an lvalue
+
+Passed: 9
+Failed: 0
+
+===== Building malformed AST tests =====
+
+===== Running malformed AST tests =====
+[PASS] Null function node causes semantic analysis failure
+[PASS] Null function node produces INTERNAL_ERROR
+[PASS] Missing function array causes semantic analysis failure
+[PASS] Missing function array produces INTERNAL_ERROR
+[PASS] Function with null name causes semantic analysis failure
+[PASS] Function with null name produces INTERNAL_ERROR
+
+Passed: 6
+Failed: 0
+
+===== Building semantic dump tests =====
+
+===== Running semantic dump tests =====
+[PASS] Dump test source passes lexer
+[PASS] Dump test source passes parser
+[PASS] Dump test source passes semantic analysis
+[PASS] Temporary output stream is created
+[PASS] Semantic symbol dump succeeds
+[PASS] Dump output can be inspected
+[PASS] Dump output is not empty
+[PASS] Complete dump output is readable
+[PASS] Dump contains symbol section
+[PASS] Dump contains scope section
+[PASS] Dump contains resolution section
+[PASS] Dump includes function symbol
+[PASS] Dump includes local variable symbols
+[PASS] Dump includes parameter identifier resolution
+[PASS] Dump includes function call resolution
+[PASS] Dump includes parent scope relationships
+[PASS] Dump rejects null output stream
+
+Passed: 17
+Failed: 0
+
+================================
+ ALL SEMANTIC TESTS PASSED
+================================
+make[1]: Leaving directory '/home/aref/c-minor-compiler'

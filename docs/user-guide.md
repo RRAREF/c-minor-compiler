@@ -98,6 +98,19 @@ Preprocessing is unsupported. No optional language extensions are enabled.
 
 Diagnostics are written to standard error. Inspection output is written to standard output.
 
+## Diagnostics
+
+Messages carry a category such as `error[NAME_ERROR]`, a description and, for
+source errors, `file:line:column`. Categories: LEXICAL_ERROR, SYNTAX_ERROR,
+NAME_ERROR, TYPE_ERROR, CALL_ERROR, RETURN_ERROR, CONTROL_FLOW_ERROR,
+UNSUPPORTED_FEATURE, UNSUPPORTED_PREPROCESSING_DIRECTIVE,
+UNSUPPORTED_LINE_SPLICING, LIMIT_ERROR, IO_ERROR, BACKEND_ERROR, COMMAND_ERROR,
+INTERNAL_ERROR.
+
+The parser reports at most one error for each broken top-level construct, up
+to 10. Expression nesting counts parenthesis pairs and call argument lists.
+`-o` must not name the input file.
+
 ## Running Tests
 
     make clean

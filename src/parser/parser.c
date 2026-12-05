@@ -55,12 +55,16 @@ static bool match(Parser *parser, TokenType type) {
     return true;
 }
 
+/*
+ * Messages are joined with newlines. While panic is set, further errors
+ * belong to the same broken construct and are ignored.
+ */
 static void set_error(
     Parser *parser,
     const char *code,
     const char *message
 ) {
-    if (parser == NULL || parser->error_count != 0) {
+    if (parser == NULL || parser->panic) {
         return;
     }
 
@@ -76,20 +80,31 @@ static void set_error(
         code, message, path, line, column
     );
 
-    parser->error_count = 1;
+    parser->panic = true;
+    parser->error_count++;
 
     if (length < 0) {
         return;
     }
 
-    parser->error_message = malloc((size_t)length + 1);
+    size_t used = parser->error_message != NULL
+        ? strlen(parser->error_message) + 1 : 0;
+    char *joined = realloc(
+        parser->error_message, used + (size_t)length + 1
+    );
 
-    if (parser->error_message == NULL) {
+    if (joined == NULL) {
         return;
     }
 
+    if (used != 0) {
+        joined[used - 1] = '\n';
+    }
+
+    parser->error_message = joined;
+
     snprintf(
-        parser->error_message,
+        joined + used,
         (size_t)length + 1,
         "error[%s]: %s at %s:%zu:%zu",
         code, message, path, line, column
@@ -345,6 +360,7 @@ static AstStmt *new_statement(
 /* Forward declarations. */
 
 static AstExpr *parse_assignment(Parser *parser);
+static AstExpr *parse_nested_expression(Parser *parser);
 static AstExpr *parse_unary(Parser *parser);
 static AstStmt *parse_statement(Parser *parser);
 static AstBlock *parse_block(Parser *parser);
@@ -392,7 +408,7 @@ static AstExpr *parse_primary(Parser *parser) {
 
             if (!check(parser, TOK_RPAREN)) {
                 while (true) {
-                    AstExpr *argument = parse_assignment(parser);
+                    AstExpr *argument = parse_nested_expression(parser);
 
                     if (argument == NULL) {
                         free_expression(call);
@@ -455,7 +471,7 @@ static AstExpr *parse_primary(Parser *parser) {
     }
 
     if (match(parser, TOK_LPAREN)) {
-        AstExpr *inner = parse_assignment(parser);
+        AstExpr *inner = parse_nested_expression(parser);
 
         if (inner == NULL) {
             return NULL;
@@ -705,14 +721,19 @@ static AstExpr *parse_assignment_impl(Parser *parser) {
 }
 
 static AstExpr *parse_assignment(Parser *parser) {
-    if (parser->expression_depth > CMINOR_MAX_NESTING_DEPTH) {
+    return parse_assignment_impl(parser);
+}
+
+/* An expression nesting level is a parenthesis pair or a call's argument list. */
+static AstExpr *parse_nested_expression(Parser *parser) {
+    if (parser->expression_depth >= CMINOR_MAX_NESTING_DEPTH) {
         set_limit_error(parser, "maximum expression nesting depth of 16 exceeded");
         return NULL;
     }
 
     parser->expression_depth++;
 
-    AstExpr *expression = parse_assignment_impl(parser);
+    AstExpr *expression = parse_assignment(parser);
 
     parser->expression_depth--;
 
@@ -725,6 +746,11 @@ static AstVarDecl *parse_local_declaration(Parser *parser) {
     const Token *start = peek(parser);
 
     if (!expect(parser, TOK_INT, "expected 'int' in local declaration")) {
+        return NULL;
+    }
+
+    if (check(parser, TOK_STAR)) {
+        set_error(parser, "UNSUPPORTED_FEATURE", "pointers are not supported");
         return NULL;
     }
 
@@ -760,6 +786,13 @@ static AstVarDecl *parse_local_declaration(Parser *parser) {
             free_declaration(declaration);
             return NULL;
         }
+    }
+
+    if (check(parser, TOK_COMMA)) {
+        set_error(parser, "UNSUPPORTED_FEATURE",
+                  "a declaration may declare only one variable");
+        free_declaration(declaration);
+        return NULL;
     }
 
     if (!expect(parser, TOK_SEMICOLON,
@@ -1347,6 +1380,11 @@ static AstFunction *parse_function(Parser *parser) {
         return NULL;
     }
 
+    if (check(parser, TOK_STAR)) {
+        set_error(parser, "UNSUPPORTED_FEATURE", "pointers are not supported");
+        return NULL;
+    }
+
     if (!check(parser, TOK_IDENTIFIER)) {
         set_syntax_error(parser, "expected function name");
         return NULL;
@@ -1368,6 +1406,14 @@ static AstFunction *parse_function(Parser *parser) {
 
     if (function->name == NULL) {
         set_internal_error(parser, "out of memory");
+        ast_function_free(function);
+        return NULL;
+    }
+
+    if (check(parser, TOK_SEMICOLON) || check(parser, TOK_ASSIGN) ||
+        check(parser, TOK_COMMA)) {
+        set_error(parser, "UNSUPPORTED_FEATURE",
+                  "global variables are not supported");
         ast_function_free(function);
         return NULL;
     }
@@ -1423,6 +1469,43 @@ static AstFunction *parse_function(Parser *parser) {
     return function;
 }
 
+/*
+ * Skip the rest of a broken top-level construct: either through its ';'
+ * or through the '}' matching its first '{', then to the next return type.
+ */
+static void synchronize(Parser *parser, size_t function_start) {
+    size_t depth = 0;
+    size_t failed_at = parser->current;
+
+    parser->current = function_start;
+
+    while (!check(parser, TOK_EOF)) {
+        const Token *token = advance(parser);
+
+        if (token->type == TOK_LBRACE) {
+            depth++;
+        } else if (token->type == TOK_RBRACE) {
+            if (depth <= 1) {
+                break;
+            }
+            depth--;
+        } else if (token->type == TOK_SEMICOLON && depth == 0) {
+            break;
+        }
+    }
+
+    if (parser->current < failed_at) {
+        parser->current = failed_at;
+    }
+
+    while (!check(parser, TOK_EOF) &&
+           !check(parser, TOK_INT) && !check(parser, TOK_VOID)) {
+        advance(parser);
+    }
+
+    parser->panic = false;
+}
+
 /* Public parser interface. */
 
 void parser_init(
@@ -1442,6 +1525,7 @@ void parser_init(
     parser->block_depth = 0;
     parser->expression_depth = 0;
     parser->unary_depth = 0;
+    parser->panic = false;
 }
 
 bool parser_parse(Parser *parser, AstProgram *program) {
@@ -1461,6 +1545,7 @@ bool parser_parse(Parser *parser, AstProgram *program) {
     }
 
     parser->error_count = 0;
+    parser->panic = false;
     parser->current = 0;
     parser->block_depth = 0;
     parser->expression_depth = 0;
@@ -1488,11 +1573,15 @@ bool parser_parse(Parser *parser, AstProgram *program) {
     size_t unique_function_count = 0;
 
     while (!check(parser, TOK_EOF)) {
+        size_t function_start = parser->current;
         AstFunction *function = parse_function(parser);
 
         if (function == NULL) {
-            ast_program_free(program);
-            return false;
+            if (parser->error_count >= CMINOR_MAX_SYNTAX_ERRORS) {
+                break;
+            }
+            synchronize(parser, function_start);
+            continue;
         }
 
         bool is_new_function = true;
@@ -1541,6 +1630,12 @@ bool parser_parse(Parser *parser, AstProgram *program) {
         if (is_new_function) {
             unique_function_count++;
         }
+    }
+
+    /* Never hand a partial AST of an invalid program to later stages. */
+    if (parser->error_count != 0) {
+        ast_program_free(program);
+        return false;
     }
 
     return true;

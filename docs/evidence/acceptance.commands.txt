@@ -1,0 +1,21 @@
+$ ./cminorcc --dump-tokens examples/acceptance.cm
+exit=0
+$ ./cminorcc --dump-ast examples/acceptance.cm
+exit=0
+$ ./cminorcc --dump-symbols examples/acceptance.cm
+exit=0
+$ ./cminorcc --dump-ir examples/acceptance.cm
+exit=0
+$ ./cminorcc --emit-backend-ir examples/acceptance.cm -o docs/evidence/acceptance.llvm.ll
+exit=0
+$ ./cminorcc examples/acceptance.cm -o docs/evidence/acceptance.s
+exit=0
+$ gcc -c docs/evidence/acceptance.s -o docs/evidence/acceptance.o
+exit=0
+$ gcc -no-pie docs/evidence/acceptance.o -o docs/evidence/acceptance
+exit=0
+$ docs/evidence/acceptance
+exit=0
+$ ./cminorcc --check examples/invalid.cm
+exit=1
+make test exit=0

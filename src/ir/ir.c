@@ -451,7 +451,7 @@ static bool ir_lower_expression(
         semantic == NULL ||
         function == NULL ||
         operand == NULL ||
-        depth > 16) {
+        depth > IR_MAX_RECURSION_DEPTH) {
         return false;
     }
 
@@ -982,7 +982,7 @@ static bool ir_lower_logical_expression(
         semantic == NULL ||
         function == NULL ||
         operand == NULL ||
-        depth > 16 ||
+        depth > IR_MAX_RECURSION_DEPTH ||
         expression->kind != AST_EXPR_BINARY) {
         return false;
     }

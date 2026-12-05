@@ -11,6 +11,7 @@
 #define CMINOR_MAX_PARAMETERS 6
 #define CMINOR_MAX_LOCALS_PER_BLOCK 64
 #define CMINOR_MAX_NESTING_DEPTH 16
+#define CMINOR_MAX_SYNTAX_ERRORS 10
 
 typedef struct {
     const TokenList *tokens;
@@ -21,6 +22,7 @@ typedef struct {
     size_t block_depth;
     size_t expression_depth;
     size_t unary_depth;
+    bool panic;
 } Parser;
 
 void parser_init(

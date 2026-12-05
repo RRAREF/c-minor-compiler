@@ -1,7 +1,6 @@
 	.file	"cminor"
 	.text
-	.globl	square                          # -- Begin function square
-	.p2align	4
+	.p2align	4                               # -- Begin function square
 	.type	square,@function
 square:                                 # @square
 	.cfi_startproc
@@ -44,7 +43,7 @@ main:                                   # @main
 	movl	20(%rsp), %eax
 	movl	%eax, 12(%rsp)                  # 4-byte Spill
 	movl	16(%rsp), %edi
-	callq	square@PLT
+	callq	square
 	movl	%eax, %ecx
 	movl	12(%rsp), %eax                  # 4-byte Reload
 	addl	%ecx, %eax

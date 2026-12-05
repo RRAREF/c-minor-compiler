@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -47,6 +48,52 @@ static void print_help(const char *program) {
     );
 }
 
+/* Ask the installed llc for its version; no shell is involved. */
+static void print_llc_version(void) {
+    int fd[2];
+    char text[4096];
+    size_t used = 0;
+
+    fflush(stdout);
+
+    if (pipe(fd) == 0) {
+        pid_t child = fork();
+
+        if (child == 0) {
+            dup2(fd[1], STDOUT_FILENO);
+            close(fd[0]);
+            close(fd[1]);
+            execlp("llc", "llc", "--version", (char *)NULL);
+            _exit(127);
+        }
+
+        close(fd[1]);
+
+        ssize_t got;
+        while (used < sizeof(text) - 1 &&
+               (got = read(fd[0], text + used,
+                           sizeof(text) - 1 - used)) > 0) {
+            used += (size_t)got;
+        }
+
+        close(fd[0]);
+
+        if (child > 0) {
+            waitpid(child, NULL, 0);
+        }
+    }
+
+    text[used] = '\0';
+    const char *found = strstr(text, "LLVM version ");
+
+    if (found == NULL) {
+        puts("Installed backend version: llc not available");
+    } else {
+        printf("Installed backend version: %.*s\n",
+               (int)strcspn(found, "\n"), found);
+    }
+}
+
 static void print_capabilities(void) {
     puts("C Minor Compiler capabilities");
     puts("Implementation language: C11");
@@ -54,7 +101,7 @@ static void print_capabilities(void) {
     puts("Object format: ELF");
     puts("ABI: System V AMD64");
     puts("Backend: LLVM llc");
-    puts("Tested LLVM version: 21.1.8");
+    print_llc_version();
     puts("C Minor language profile: SRS 1.0");
     puts("Source extensions: .cm, .c");
     puts("Maximum source size: 32768 bytes");
@@ -75,7 +122,7 @@ static void print_capabilities(void) {
 static char *read_source(const char *path) {
     FILE *file = fopen(path, "rb");
     if (file == NULL) {
-        fprintf(stderr, "error: cannot open '%s': %s\n",
+        fprintf(stderr, "error[IO_ERROR]: cannot open '%s': %s\n",
                 path, strerror(errno));
         return NULL;
     }
@@ -83,14 +130,14 @@ static char *read_source(const char *path) {
     char *source = malloc(32769);
     if (source == NULL) {
         fclose(file);
-        fprintf(stderr, "error: out of memory\n");
+        fprintf(stderr, "error[IO_ERROR]: out of memory\n");
         return NULL;
     }
 
     size_t count = fread(source, 1, 32769, file);
 
     if (ferror(file)) {
-        fprintf(stderr, "error: cannot read '%s'\n", path);
+        fprintf(stderr, "error[IO_ERROR]: cannot read '%s'\n", path);
         free(source);
         fclose(file);
         return NULL;
@@ -99,13 +146,31 @@ static char *read_source(const char *path) {
     fclose(file);
 
     if (count > 32768) {
-        fprintf(stderr, "error: source exceeds 32768 bytes\n");
+        fprintf(stderr,
+                "error[LIMIT_ERROR]: source exceeds 32768 bytes at %s:1:1\n",
+                path);
         free(source);
         return NULL;
     }
 
-    if (memchr(source, '\0', count) != NULL) {
-        fprintf(stderr, "error: source contains an embedded NUL byte\n");
+    const char *nul = memchr(source, '\0', count);
+
+    if (nul != NULL) {
+        size_t line = 1;
+        size_t column = 1;
+
+        for (const char *p = source; p < nul; p++) {
+            if (*p == '\n') {
+                line++;
+                column = 1;
+            } else {
+                column++;
+            }
+        }
+
+        fprintf(stderr,
+                "error[LEXICAL_ERROR]: source contains a NUL byte "
+                "at %s:%zu:%zu\n", path, line, column);
         free(source);
         return NULL;
     }
@@ -114,16 +179,18 @@ static char *read_source(const char *path) {
     return source;
 }
 
-static void print_semantic_diagnostics(const SemanticResult *result) {
+static void print_semantic_diagnostics(const SemanticResult *result,
+                                       const char *input_path) {
     for (size_t i = 0; i < result->diagnostic_count; i++) {
         const SemanticDiagnostic *d = &result->diagnostics[i];
         const char *path = d->span.source_path != NULL
-            ? d->span.source_path : "<input>";
+            ? d->span.source_path : input_path;
 
+        /* Whole-file errors (no main) have no span: report 1:1. */
         fprintf(stderr, "%s:%zu:%zu: error[%s]: %s\n",
                 path,
-                d->span.start.line,
-                d->span.start.column,
+                d->span.start.line != 0 ? d->span.start.line : 1,
+                d->span.start.column != 0 ? d->span.start.column : 1,
                 semantic_diagnostic_code_name(d->code),
                 d->message != NULL ? d->message : "semantic error");
     }
@@ -198,7 +265,9 @@ static void dump_ast_expr(const AstExpr *expr, int depth) {
             break;
 
         case AST_EXPR_GROUP:
-            puts("Group");
+            printf("Group");
+            ast_print_span(&expr->span);
+            putchar('\n');
             ast_indent(depth + 1);
             puts("Expression:");
             dump_ast_expr(expr->as.group.expression, depth + 2);
@@ -228,7 +297,9 @@ static void dump_ast_expr(const AstExpr *expr, int depth) {
             break;
 
         case AST_EXPR_ASSIGNMENT:
-            puts("Assignment");
+            printf("Assignment");
+            ast_print_span(&expr->span);
+            putchar('\n');
             ast_indent(depth + 1);
             puts("Target:");
             dump_ast_expr(expr->as.assignment.target, depth + 2);
@@ -386,8 +457,10 @@ static void dump_ast_stmt(const AstStmt *stmt, int depth) {
                 if (decl == NULL) {
                     puts("<null declaration>");
                 } else {
-                    printf("VariableDeclaration(type=%s, name=%s)\n",
+                    printf("VariableDeclaration(type=%s, name=%s)",
                            ast_type_name(decl->type), decl->name);
+                    ast_print_span(&decl->span);
+                    putchar('\n');
 
                     if (decl->initializer != NULL) {
                         ast_indent(depth + 3);
@@ -597,53 +670,60 @@ static void dump_ir(const IrProgram *program) {
 }
 
 static bool run_llc(const char *llvm_path, const char *assembly_path) {
+    char *const arguments[] = {
+        "llc",
+        "-O0",
+        "-mtriple=x86_64-pc-linux-gnu",
+        "-filetype=asm",
+        (char *)llvm_path,
+        "-o",
+        (char *)assembly_path,
+        NULL
+    };
+    int status = 0;
     pid_t child = fork();
 
-    if (child < 0) {
-        fprintf(stderr, "error: cannot start LLVM backend: %s\n",
-                strerror(errno));
-        return false;
-    }
-
     if (child == 0) {
-        char *const arguments[] = {
-            "llc",
-            "-O0",
-            "-mtriple=x86_64-pc-linux-gnu",
-            "-filetype=asm",
-            (char *)llvm_path,
-            "-o",
-            (char *)assembly_path,
-            NULL
-        };
-
         execvp("llc", arguments);
-        fprintf(stderr, "error: cannot execute llc: %s\n",
-                strerror(errno));
+        fprintf(stderr, "cannot execute llc: %s\n", strerror(errno));
         _exit(127);
     }
 
-    int status;
-    while (waitpid(child, &status, 0) < 0) {
-        if (errno != EINTR) {
-            fprintf(stderr, "error: waiting for LLVM backend failed\n");
-            return false;
+    if (child > 0) {
+        while (waitpid(child, &status, 0) < 0) {
+            if (errno != EINTR) {
+                child = -1;
+                break;
+            }
         }
     }
 
-    if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
-        fprintf(stderr, "error: LLVM backend failed\n");
-        return false;
+    if (child > 0 && WIFEXITED(status) && WEXITSTATUS(status) == 0) {
+        return true;
     }
 
-    return true;
+    fprintf(stderr, "error[BACKEND_ERROR]: llc failed; command:");
+
+    for (size_t i = 0; arguments[i] != NULL; i++) {
+        fprintf(stderr, " %s", arguments[i]);
+    }
+
+    if (child <= 0) {
+        fprintf(stderr, "; could not start the process\n");
+    } else if (WIFEXITED(status)) {
+        fprintf(stderr, "; exit status %d\n", WEXITSTATUS(status));
+    } else {
+        fprintf(stderr, "; terminated by signal %d\n", WTERMSIG(status));
+    }
+
+    return false;
 }
 
 static bool emit_llvm_file(const IrProgram *ir, const char *path) {
     FILE *output = fopen(path, "w");
 
     if (output == NULL) {
-        fprintf(stderr, "error: cannot create '%s': %s\n",
+        fprintf(stderr, "error[IO_ERROR]: cannot create '%s': %s\n",
                 path, strerror(errno));
         return false;
     }
@@ -655,9 +735,71 @@ static bool emit_llvm_file(const IrProgram *ir, const char *path) {
     }
 
     if (!success) {
-        fprintf(stderr, "error: LLVM IR emission failed\n");
+        fprintf(stderr, "error[IO_ERROR]: cannot write LLVM IR to '%s'\n",
+                path);
     }
 
+    return success;
+}
+
+/* Create an empty private file next to the destination. */
+static char *create_temporary_beside(const char *output_path) {
+    size_t size = strlen(output_path) + 16;
+    char *name = malloc(size);
+
+    if (name == NULL) {
+        fprintf(stderr, "error[IO_ERROR]: out of memory\n");
+        return NULL;
+    }
+
+    snprintf(name, size, "%s.tmp.XXXXXX", output_path);
+
+    int fd = mkstemp(name);
+
+    if (fd < 0) {
+        fprintf(stderr,
+                "error[IO_ERROR]: cannot create a temporary file for "
+                "'%s': %s\n", output_path, strerror(errno));
+        free(name);
+        return NULL;
+    }
+
+    close(fd);
+    return name;
+}
+
+/* Atomically move a finished temporary file over the destination. */
+static bool publish_output(const char *temporary, const char *output_path) {
+    mode_t mask = umask(0);
+
+    umask(mask);
+
+    /* mkstemp creates 0600; give the result normal file permissions. */
+    if (chmod(temporary, 0666 & ~mask) != 0 ||
+        rename(temporary, output_path) != 0) {
+        fprintf(stderr, "error[IO_ERROR]: cannot replace '%s': %s\n",
+                output_path, strerror(errno));
+        return false;
+    }
+
+    return true;
+}
+
+static bool write_llvm_output(const IrProgram *ir, const char *output_path) {
+    char *temporary = create_temporary_beside(output_path);
+
+    if (temporary == NULL) {
+        return false;
+    }
+
+    bool success = emit_llvm_file(ir, temporary) &&
+                   publish_output(temporary, output_path);
+
+    if (!success) {
+        unlink(temporary);
+    }
+
+    free(temporary);
     return success;
 }
 
@@ -666,55 +808,58 @@ static bool compile_assembly(const IrProgram *ir, const char *output_path) {
     int llvm_fd = mkstemp(llvm_template);
 
     if (llvm_fd < 0) {
-        fprintf(stderr, "error: cannot create temporary LLVM file\n");
+        fprintf(stderr,
+                "error[IO_ERROR]: cannot create temporary LLVM file: %s\n",
+                strerror(errno));
         return false;
     }
 
     close(llvm_fd);
 
-    size_t output_length = strlen(output_path);
-    char *assembly_template = malloc(output_length + 16);
+    char *temporary = create_temporary_beside(output_path);
 
-    if (assembly_template == NULL) {
+    if (temporary == NULL) {
         unlink(llvm_template);
         return false;
     }
 
-    snprintf(assembly_template, output_length + 16,
-             "%s.tmp.XXXXXX", output_path);
-
-    int assembly_fd = mkstemp(assembly_template);
-
-    if (assembly_fd < 0) {
-        fprintf(stderr, "error: cannot create temporary assembly file: %s\n",
-                strerror(errno));
-        free(assembly_template);
-        unlink(llvm_template);
-        return false;
-    }
-
-    close(assembly_fd);
-
-    bool success = emit_llvm_file(ir, llvm_template);
-
-    if (success) {
-        success = run_llc(llvm_template, assembly_template);
-    }
-
-    if (success && rename(assembly_template, output_path) != 0) {
-        fprintf(stderr, "error: cannot replace '%s': %s\n",
-                output_path, strerror(errno));
-        success = false;
-    }
+    bool success = emit_llvm_file(ir, llvm_template) &&
+                   run_llc(llvm_template, temporary) &&
+                   publish_output(temporary, output_path);
 
     unlink(llvm_template);
 
     if (!success) {
-        unlink(assembly_template);
+        unlink(temporary);
     }
 
-    free(assembly_template);
+    free(temporary);
     return success;
+}
+
+/* An explicit -o must not destroy the source or replace a special file. */
+static int check_destination(const char *input_path, const char *output_path) {
+    struct stat input;
+    struct stat output;
+
+    if (stat(output_path, &output) != 0) {
+        return 0;
+    }
+
+    if (stat(input_path, &input) == 0 &&
+        input.st_dev == output.st_dev && input.st_ino == output.st_ino) {
+        fprintf(stderr, "error[COMMAND_ERROR]: output '%s' would overwrite "
+                        "the input file\n", output_path);
+        return 2;
+    }
+
+    if (!S_ISREG(output.st_mode)) {
+        fprintf(stderr, "error[IO_ERROR]: output '%s' is not a regular "
+                        "file\n", output_path);
+        return 1;
+    }
+
+    return 0;
 }
 
 int main(int argc, char **argv) {
@@ -749,7 +894,7 @@ int main(int argc, char **argv) {
             strcmp(arg, "--emit-backend-ir") == 0) {
 
             if (mode_selected) {
-                fprintf(stderr, "error: compiler modes are mutually exclusive\n");
+                fprintf(stderr, "error[COMMAND_ERROR]: compiler modes are mutually exclusive\n");
                 return 2;
             }
 
@@ -770,27 +915,27 @@ int main(int argc, char **argv) {
             }
         } else if (strcmp(arg, "--backend=llvm") == 0) {
         } else if (strncmp(arg, "--backend=", 10) == 0) {
-            fprintf(stderr, "error: unsupported backend '%s'\n", arg + 10);
+            fprintf(stderr, "error[COMMAND_ERROR]: unsupported backend '%s'\n", arg + 10);
             return 2;
         } else if (strcmp(arg, "-o") == 0) {
             if (++i >= argc || argv[i][0] == '\0') {
-                fprintf(stderr, "error: -o requires an output filename\n");
+                fprintf(stderr, "error[COMMAND_ERROR]: -o requires an output filename\n");
                 return 2;
             }
             output_path = argv[i];
         } else if (arg[0] == '-') {
-            fprintf(stderr, "error: unknown option '%s'\n", arg);
+            fprintf(stderr, "error[COMMAND_ERROR]: unknown option '%s'\n", arg);
             return 2;
         } else if (input_path == NULL) {
             input_path = arg;
         } else {
-            fprintf(stderr, "error: multiple input files are not supported\n");
+            fprintf(stderr, "error[COMMAND_ERROR]: multiple input files are not supported\n");
             return 2;
         }
     }
 
     if (input_path == NULL) {
-        fprintf(stderr, "error: no input file specified\n");
+        fprintf(stderr, "error[COMMAND_ERROR]: no input file specified\n");
         return 2;
     }
 
@@ -800,14 +945,23 @@ int main(int argc, char **argv) {
 
     if (extension == NULL ||
         (strcmp(extension, ".cm") != 0 && strcmp(extension, ".c") != 0)) {
-        fprintf(stderr, "error: input file must have a .cm or .c extension\n");
+        fprintf(stderr, "error[COMMAND_ERROR]: input file must have a .cm or .c extension\n");
         return 2;
     }
 
     if (mode != MODE_COMPILE && mode != MODE_BACKEND_IR &&
         output_path != NULL) {
-        fprintf(stderr, "error: -o is only supported with compilation modes\n");
+        fprintf(stderr, "error[COMMAND_ERROR]: -o is only supported with compilation modes\n");
         return 2;
+    }
+
+    if (output_path != NULL &&
+        !(mode == MODE_BACKEND_IR && strcmp(output_path, "-") == 0)) {
+        int status = check_destination(input_path, output_path);
+
+        if (status != 0) {
+            return status;
+        }
     }
 
     char *source = read_source(input_path);
@@ -832,7 +986,7 @@ int main(int argc, char **argv) {
     if (!success) {
         fprintf(stderr, "%s\n",
                 lexer.error_message != NULL
-                    ? lexer.error_message : "error: lexical analysis failed");
+                    ? lexer.error_message : "error[INTERNAL_ERROR]: lexical analysis failed");
     }
 
     if (success && mode == MODE_TOKENS) {
@@ -848,7 +1002,7 @@ int main(int argc, char **argv) {
         if (!success) {
             fprintf(stderr, "%s\n",
                     parser.error_message != NULL
-                        ? parser.error_message : "error: syntax analysis failed");
+                        ? parser.error_message : "error[INTERNAL_ERROR]: syntax analysis failed");
         }
     }
 
@@ -861,7 +1015,7 @@ int main(int argc, char **argv) {
         success = semantic_analyze(&ast, &semantic);
 
         if (!success) {
-            print_semantic_diagnostics(&semantic);
+            print_semantic_diagnostics(&semantic, input_path);
         }
     }
 
@@ -871,12 +1025,15 @@ int main(int argc, char **argv) {
     }
 
     if (success && mode == MODE_CHECK) {
-        puts("Source is valid.");
         goto cleanup;
     }
 
     if (success) {
         success = ir_lower_program(&ast, &semantic, &ir);
+
+        if (!success) {
+            fprintf(stderr, "error[INTERNAL_ERROR]: IR lowering failed\n");
+        }
     }
 
     if (success && mode == MODE_IR) {
@@ -888,7 +1045,7 @@ int main(int argc, char **argv) {
         if (output_path == NULL || strcmp(output_path, "-") == 0) {
             success = backend_emit_llvm(&ir, stdout);
         } else {
-            success = emit_llvm_file(&ir, output_path);
+            success = write_llvm_output(&ir, output_path);
         }
         goto cleanup;
     }
@@ -917,10 +1074,6 @@ int main(int argc, char **argv) {
             success = compile_assembly(&ir, output_path);
         }
 
-        if (success) {
-            printf("Assembly generated: %s\n", output_path);
-        }
-
         free(default_output);
     }
 
@@ -934,6 +1087,12 @@ cleanup:
     token_list_free(&tokens);
     lexer_free(&lexer);
     free(source);
+
+    if (fflush(stdout) != 0 || ferror(stdout)) {
+        fprintf(stderr,
+                "error[IO_ERROR]: cannot write to standard output\n");
+        success = false;
+    }
 
     return success ? 0 : 1;
 }

@@ -3,6 +3,7 @@
 #include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 static bool backend_emit_operand(FILE *output, IrOperand operand) {
     switch (operand.kind) {
@@ -262,7 +263,10 @@ static bool backend_emit_function(
         function->return_type == IR_TYPE_INT ? "i32" : "void";
 
     if (fprintf(
-            output, "define %s @%s(",
+            output, "define %s%s @%s(",
+            /* Only main is exported, so user names such as _start
+               cannot clash with system symbols at link time. */
+            strcmp(function->name, "main") == 0 ? "" : "internal ",
             return_type, function->name
         ) < 0) {
         return false;

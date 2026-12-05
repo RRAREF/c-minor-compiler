@@ -75,6 +75,11 @@ AI assistance was used during development for:
 - Suggesting regression tests
 - Drafting and reviewing project documentation
 
+An AI assistant (Claude, by Anthropic) also wrote code changes that fix review
+findings: IR recursion limit, output-file safety and atomic writing, diagnostic
+categories and locations, parser limits and recovery, two semantic checks,
+internal linkage in the backend, `tests/regression/` and `tools/`.
+
 The student is responsible for the submitted source code, testing, verification and understanding of the implementation. This disclosure must follow the course and instructor policy.
 
 ## 7. Verification Notes

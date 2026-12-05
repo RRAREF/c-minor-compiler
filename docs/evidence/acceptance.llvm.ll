@@ -2,7 +2,7 @@
 source_filename = "cminor"
 target triple = "x86_64-pc-linux-gnu"
 
-define i32 @square(i32 %arg0) {
+define internal i32 @square(i32 %arg0) {
 entry:
   %v0 = alloca i32
   store i32 %arg0, ptr %v0
@@ -53,3 +53,4 @@ L4:
   %t16 = add i32 0, 0
   ret i32 %t16
 }
+

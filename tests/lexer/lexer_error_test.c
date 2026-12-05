@@ -8,10 +8,10 @@ int main(void) {
         const char *source;
         const char *expected;
     } tests[] = {
-        {"012", "LEXICAL_ERROR"},
-        {"0x10", "LEXICAL_ERROR"},
-        {"2147483648", "LEXICAL_ERROR"},
-        {"123abc", "LEXICAL_ERROR"},
+        {"012", "UNSUPPORTED_FEATURE"},
+        {"0x10", "UNSUPPORTED_FEATURE"},
+        {"2147483648", "UNSUPPORTED_FEATURE"},
+        {"123abc", "UNSUPPORTED_FEATURE"},
         {"++", "UNSUPPORTED_FEATURE"},
         {"#include <stdio.h>", "UNSUPPORTED_PREPROCESSING_DIRECTIVE"},
         {"/* unfinished", "LEXICAL_ERROR"},
