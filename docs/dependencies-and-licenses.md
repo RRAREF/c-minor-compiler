@@ -98,6 +98,9 @@ categories and locations, parser limits and recovery, two semantic checks,
 internal linkage in the backend, `tests/regression/`, `tests/acceptance/`, `tools/`, the generated
 traceability mapping, and the developer report, grammar and version sections of the documentation.
 
+The assistant also performed the inspections recorded in
+`docs/requirements/inspections.txt`.
+
 The student is responsible for the submitted source code, testing, verification and understanding of the implementation. This disclosure must follow the course and instructor policy.
 
 ## 7. Verification Notes

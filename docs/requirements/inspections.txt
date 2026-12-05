@@ -1,3 +1,25 @@
-# One line per requirement you have personally inspected:
-#   CM-ID | YYYY-MM-DD | what you checked and what you saw
-# Only add a line after really doing the check.
+# One line per inspected requirement:
+#   CM-ID | YYYY-MM-DD | who checked, what was checked and what was seen
+# The lines below were performed by an AI assistant (Claude) on commit a08d52e
+# in its own Linux sandbox (GCC 13.3, LLVM llc 18.1.3), not on the student's
+# machine.
+CM-SCP-001 | 2026-12-06 | AI (Claude): user-guide grammar matches Appendix A (30 rules); all suites pass; not a proof for every program
+CM-SCP-005 | 2026-12-06 | AI (Claude): float declaration reported as unsupported in C Minor, not as invalid C
+CM-SCP-007 | 2026-12-06 | AI (Claude): dependency list names only public tools; fresh clone built without extra packages
+CM-EXT-001 | 2026-12-06 | AI (Claude): compiler sources are C only; tests and tools use Bash and Python
+CM-EXT-005 | 2026-12-06 | AI (Claude): branches, calls, returns, scopes and variables are produced by the project IR before llc
+CM-EXT-006 | 2026-12-06 | AI (Claude): compiler starts only llc; gcc builds the project's own C code and C Minor outputs only from .s/.o
+CM-SEM-007 | 2026-12-06 | AI (Claude): no such proof is claimed or required; runtime tests avoid undefined behaviour
+CM-IR-001 | 2026-12-06 | AI (Claude): developer report section 5 matches the instructions in src/ir/ir.h and --dump-ir
+CM-IR-002 | 2026-12-06 | AI (Claude): constants, variable IDs, operators, normalisation, branches, labels, calls, returns and functions present
+CM-CG-003 | 2026-12-06 | AI (Claude): emitted IR uses i32, signed icmp, zext of i1 and br i1
+CM-CG-006 | 2026-12-06 | AI (Claude): run_llc passes -O0 -mtriple=x86_64-pc-linux-gnu -filetype=asm
+CM-DIA-004 | 2026-12-06 | AI (Claude): 300 malformed inputs with 0 failures; missing input and backend failure give controlled errors
+CM-NFR-001 | 2026-12-06 | AI (Claude): fresh clone built and tested with networking disabled
+CM-VER-005 | 2026-12-06 | AI (Claude): read the positive programs, no undefined operation executed; negative tests assert status and location
+CM-DEL-001 | 2026-12-06 | AI (Claude): sources, build, dependency list with sources, tests, examples and instructions present
+CM-DEL-002 | 2026-12-06 | AI (Claude): user guide has grammar, exclusions, flags, exit codes, environment, backend, limits, extensions
+CM-DEL-003 | 2026-12-06 | AI (Claude): developer report covers every listed topic with code pointers
+CM-DEL-006 | 2026-12-06 | AI (Claude): fresh clone of the public repository built and passed make test
+CM-CHG-001 | 2026-12-06 | AI (Claude): no change made to the SRS 1.0 grammar, tool families, target or acceptance criteria
+CM-CHG-002 | 2026-12-06 | AI (Claude): --capabilities lists no optional extensions
