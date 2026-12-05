@@ -1,0 +1,117 @@
+# C Minor Compiler — User Guide
+
+## Overview
+C Minor Compiler is a restricted C Minor compiler implemented in C11. It processes one self-contained .cm or .c source file.
+
+## Target Environment
+- Linux x86-64
+- ELF object format
+- System V AMD64 ABI
+- Target triple: x86_64-pc-linux-gnu
+- Backend: LLVM llc 21.1.8
+
+## Build
+From the repository root:
+
+    make clean
+    make
+
+## Command-Line Usage
+
+General form:
+
+    ./cminorcc [options] input.cm
+
+Available options:
+
+| Option | Purpose |
+|---|---|
+| -o FILE | Specify output file |
+| --check | Check source without generating assembly |
+| --dump-tokens | Print lexer tokens |
+| --dump-ast | Print AST summary |
+| --dump-symbols | Print semantic symbols and scopes |
+| --dump-ir | Print student IR |
+| --emit-backend-ir | Emit LLVM textual IR |
+| --backend=llvm | Select LLVM backend |
+| --capabilities | Display compiler capabilities |
+| --version | Display compiler version |
+| --help | Display help |
+
+## Examples
+
+Display help and version:
+
+    ./cminorcc --help
+    ./cminorcc --version
+    ./cminorcc --capabilities
+
+Check a source file:
+
+    ./cminorcc --check program.cm
+
+Inspect compiler stages:
+
+    ./cminorcc --dump-tokens program.cm
+    ./cminorcc --dump-ast program.cm
+    ./cminorcc --dump-symbols program.cm
+    ./cminorcc --dump-ir program.cm
+
+Generate LLVM IR:
+
+    ./cminorcc --emit-backend-ir program.cm
+    ./cminorcc --emit-backend-ir -o program.ll program.cm
+
+Generate assembly:
+
+    ./cminorcc program.cm
+    ./cminorcc -o program.s program.cm
+
+## Assemble, Link and Execute
+
+    gcc -c program.s -o program.o
+    gcc -no-pie program.o -o program
+    ./program
+
+## Compiler Limits
+
+| Property | Maximum |
+|---|---:|
+| Source size | 32768 bytes |
+| Source line length | 2048 characters |
+| Tokens | 4000 |
+| Block nesting | 16 |
+| Expression nesting | 16 |
+| User functions | 32 |
+| Function parameters | 6 |
+| Local declarations per block | 64 |
+
+Preprocessing is unsupported. No optional language extensions are enabled.
+
+## Exit Status
+
+| Status | Meaning |
+|---:|---|
+| 0 | Successful operation |
+| 1 | Source, file, unsupported-feature or compiler/backend failure |
+| 2 | Command-line misuse or invalid option combination |
+
+Diagnostics are written to standard error. Inspection output is written to standard output.
+
+## Running Tests
+
+    make clean
+    make -B
+    make test
+
+Backend acceptance tests:
+
+    bash tests/backend/run_tests.sh
+
+## Project Documentation
+
+- README.md — project overview
+- docs/user-guide.md — user guide
+- docs/design/compiler-architecture.md — compiler architecture
+- docs/testing/test-plan.md — test plan
+- docs/requirements/traceability.md — SRS traceability

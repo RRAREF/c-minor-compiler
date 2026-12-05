@@ -33,8 +33,15 @@ typedef enum {
 
 /* A semantic diagnostic with its source location. */
 
+typedef enum {
+    SEMANTIC_SEVERITY_ERROR,
+    SEMANTIC_SEVERITY_WARNING,
+    SEMANTIC_SEVERITY_NOTE
+} SemanticDiagnosticSeverity;
+
 typedef struct {
     SemanticDiagnosticCode code;
+    SemanticDiagnosticSeverity severity;
     char *message;
     AstSourceSpan span;
 } SemanticDiagnostic;

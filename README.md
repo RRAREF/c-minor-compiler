@@ -1,52 +1,62 @@
 # C Minor Compiler
 
-A student-developed compiler for the restricted C Minor language subset.
+A student-developed restricted C Minor compiler implemented in C11.
 
 ## Target Platform
 - Linux x86-64
 - System V AMD64 ABI
-- ELF executable format
-
-## Implementation
-- C (C11)
-- LLVM 21.1.8
-- LLVM llc for assembly generation
+- ELF
+- LLVM llc 21.1.8
+- Target triple: x86_64-pc-linux-gnu
 
 ## Compiler Pipeline
-1. Lexical Analysis
-2. Parsing and AST Construction
-3. Semantic Analysis and Symbol Tables
-4. Student Intermediate Representation (IR)
-5. Backend IR Generation
-6. Assembly Generation using LLVM llc
-
-## Project Structure
-- src/lexer/ - Lexer implementation
-- src/parser/ - Parser and AST
-- src/semantic/ - Semantic analysis
-- src/ir/ - Student IR
-- src/backend/ - Backend code generation
-- src/main/ - Compiler entry point
-- tests/ - Test cases
-- docs/ - Documentation
-- examples/ - Sample programs
-
-## Current Progress
-- [x] Development environment setup
-- [x] LLVM backend smoke test
-- [x] Lexer implementation
-- [x] Lexer regression tests
-- [ ] Parser and AST
-- [ ] Semantic analysis
-- [ ] Student IR
-- [ ] Backend lowering
-- [ ] End-to-end integration
-
-## Lexer Tests
-Run the regression test script:
-tests/lexer/run_tests.sh
-
-Tests use AddressSanitizer and UndefinedBehaviorSanitizer.
+1. Lexical analysis
+2. Parsing and AST construction
+3. Semantic analysis and symbol tables
+4. Student-owned intermediate representation
+5. IR validation
+6. LLVM textual IR generation
+7. Native assembly generation using LLVM llc
 
 ## Build
-Full build instructions will be added after implementation of the compiler pipeline.
+
+    make clean
+    make
+
+## Usage
+
+    ./cminorcc --help
+    ./cminorcc --version
+    ./cminorcc --capabilities
+    ./cminorcc --check program.cm
+    ./cminorcc --dump-tokens program.cm
+    ./cminorcc --dump-ast program.cm
+    ./cminorcc --dump-symbols program.cm
+    ./cminorcc --dump-ir program.cm
+    ./cminorcc --emit-backend-ir -o program.ll program.cm
+    ./cminorcc -o program.s program.cm
+
+Link and run:
+
+    gcc -no-pie program.s -o program
+    ./program
+
+## Tests
+
+    make test
+    bash tests/backend/run_tests.sh
+
+## Project Structure
+
+- src/lexer: Lexer and token definitions
+- src/parser: Parser and AST
+- src/semantic: Semantic analysis
+- src/ir: Student-owned IR
+- src/backend: LLVM backend
+- src/main: Command-line driver
+- tests: Regression and backend tests
+- docs: Requirements, design and testing documentation
+
+## Status
+
+Lexer, parser, semantic analysis, student IR, IR validation, LLVM emission and CLI have been implemented. Full SRS acceptance verification and final release checks remain in progress.

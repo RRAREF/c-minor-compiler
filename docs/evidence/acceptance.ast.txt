@@ -1,0 +1,75 @@
+[AST]
+Program(functions=3)
+  Function(name=square, return=int, kind=prototype) [examples/acceptance.cm:1:1-1:19]
+    Parameter(type=int, name=x) [examples/acceptance.cm:1:12-1:17]
+  Function(name=square, return=int, kind=definition) [examples/acceptance.cm:3:1-5:2]
+    Parameter(type=int, name=x) [examples/acceptance.cm:3:12-3:17]
+    Body:
+      Block(items=1) [examples/acceptance.cm:3:19-5:2]
+        Statement:
+          ReturnStatement [examples/acceptance.cm:4:5-4:18]
+            Value:
+              Binary(operator=STAR) [examples/acceptance.cm:4:12-4:17]
+                Left:
+                  Identifier(x) [examples/acceptance.cm:4:12-4:13]
+                Right:
+                  Identifier(x) [examples/acceptance.cm:4:16-4:17]
+  Function(name=main, return=int, kind=definition) [examples/acceptance.cm:7:1-18:2]
+    Body:
+      Block(items=5) [examples/acceptance.cm:7:16-18:2]
+        VariableDeclaration(type=int, name=result) [examples/acceptance.cm:8:5-8:20]
+          Initializer:
+            Integer(0) [examples/acceptance.cm:8:18-8:19]
+        VariableDeclaration(type=int, name=i) [examples/acceptance.cm:9:5-9:15]
+          Initializer:
+            Integer(1) [examples/acceptance.cm:9:13-9:14]
+        Statement:
+          WhileStatement [examples/acceptance.cm:11:5-14:6]
+            Condition:
+              Binary(operator=LESS_EQUAL) [examples/acceptance.cm:11:12-11:18]
+                Left:
+                  Identifier(i) [examples/acceptance.cm:11:12-11:13]
+                Right:
+                  Integer(5) [examples/acceptance.cm:11:17-11:18]
+            Body:
+              Block(items=2) [examples/acceptance.cm:11:20-14:6]
+                Statement:
+                  ExpressionStatement [examples/acceptance.cm:12:9-12:37]
+                    Assignment
+                      Target:
+                        Identifier(result) [examples/acceptance.cm:12:9-12:15]
+                      Value:
+                        Binary(operator=PLUS) [examples/acceptance.cm:12:18-12:36]
+                          Left:
+                            Identifier(result) [examples/acceptance.cm:12:18-12:24]
+                          Right:
+                            Call(callee=square, arguments=1) [examples/acceptance.cm:12:27-12:36]
+                              Argument 1:
+                                Identifier(i) [examples/acceptance.cm:12:34-12:35]
+                Statement:
+                  ExpressionStatement [examples/acceptance.cm:13:9-13:19]
+                    Assignment
+                      Target:
+                        Identifier(i) [examples/acceptance.cm:13:9-13:10]
+                      Value:
+                        Binary(operator=PLUS) [examples/acceptance.cm:13:13-13:18]
+                          Left:
+                            Identifier(i) [examples/acceptance.cm:13:13-13:14]
+                          Right:
+                            Integer(1) [examples/acceptance.cm:13:17-13:18]
+        Statement:
+          IfStatement [examples/acceptance.cm:16:5-16:32]
+            Condition:
+              Binary(operator=BANG_EQUAL) [examples/acceptance.cm:16:9-16:21]
+                Left:
+                  Identifier(result) [examples/acceptance.cm:16:9-16:15]
+                Right:
+                  Integer(55) [examples/acceptance.cm:16:19-16:21]
+            Then:
+              ReturnStatement [examples/acceptance.cm:16:23-16:32]
+                Value:
+                  Integer(1) [examples/acceptance.cm:16:30-16:31]
+        Statement:
+          ReturnStatement [examples/acceptance.cm:17:5-17:14]
+            Value:
+              Integer(0) [examples/acceptance.cm:17:12-17:13]

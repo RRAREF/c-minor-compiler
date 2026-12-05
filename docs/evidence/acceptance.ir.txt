@@ -1,0 +1,43 @@
+[STUDENT IR]
+
+function square -> int
+  variable v0 x (PARAMETER)
+  t0 = LOAD v0
+  t1 = LOAD v0
+  t2 = BINARY MUL t0, t1
+  RETURN t2
+
+function main -> int
+  variable v0 result (LOCAL)
+  variable v1 i (LOCAL)
+  t0 = CONST 0
+  STORE v0, t0
+  t1 = CONST 1
+  STORE v1, t1
+  LABEL L0
+  t2 = LOAD v1
+  t3 = CONST 5
+  t4 = BINARY LESS_EQUAL t2, t3
+  BRANCH t4 ? L1 : L2
+  LABEL L1
+  t5 = LOAD v0
+  t6 = LOAD v1
+  t7 = CALL square(t6)
+  t8 = BINARY ADD t5, t7
+  STORE v0, t8
+  t9 = LOAD v1
+  t10 = CONST 1
+  t11 = BINARY ADD t9, t10
+  STORE v1, t11
+  JUMP L0
+  LABEL L2
+  t12 = LOAD v0
+  t13 = CONST 55
+  t14 = BINARY NOT_EQUAL t12, t13
+  BRANCH t14 ? L3 : L4
+  LABEL L3
+  t15 = CONST 1
+  RETURN t15
+  LABEL L4
+  t16 = CONST 0
+  RETURN t16

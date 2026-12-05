@@ -1,0 +1,33 @@
+[SYMBOLS]
+S0 name=square kind=FUNCTION type=int signature=(int) defined=yes at examples/acceptance.cm:1:1
+S1 name=x kind=PARAMETER type=int scope=C0 at examples/acceptance.cm:3:12
+S2 name=main kind=FUNCTION type=int signature=() defined=yes at examples/acceptance.cm:7:1
+S3 name=result kind=VARIABLE type=int scope=C1 at examples/acceptance.cm:8:5
+S4 name=i kind=VARIABLE type=int scope=C1 at examples/acceptance.cm:9:5
+
+[SCOPES]
+C0 depth=0 parent=none at examples/acceptance.cm:3:1
+  S1
+C1 depth=0 parent=none at examples/acceptance.cm:7:1
+  S3
+  S4
+C2 depth=1 parent=C1 at examples/acceptance.cm:11:20
+
+[RESOLUTIONS]
+function declaration square -> S0 at examples/acceptance.cm:1:1
+  parameter x -> unresolved at examples/acceptance.cm:1:12
+function declaration square -> S0 at examples/acceptance.cm:3:1
+  parameter x -> S1 at examples/acceptance.cm:3:12
+  identifier x -> S1 at examples/acceptance.cm:4:12
+  identifier x -> S1 at examples/acceptance.cm:4:16
+function declaration main -> S2 at examples/acceptance.cm:7:1
+  declaration result -> S3 at examples/acceptance.cm:8:5
+  declaration i -> S4 at examples/acceptance.cm:9:5
+  identifier i -> S4 at examples/acceptance.cm:11:12
+  identifier result -> S3 at examples/acceptance.cm:12:9
+  identifier result -> S3 at examples/acceptance.cm:12:18
+  call square -> S0 at examples/acceptance.cm:12:27
+  identifier i -> S4 at examples/acceptance.cm:12:34
+  identifier i -> S4 at examples/acceptance.cm:13:9
+  identifier i -> S4 at examples/acceptance.cm:13:13
+  identifier result -> S3 at examples/acceptance.cm:16:9

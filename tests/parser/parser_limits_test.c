@@ -267,14 +267,18 @@ static char *build_token_source(size_t empty_statements) {
 
     position += (size_t)sprintf(
         source + position,
-        "int main(void) { "
+        "int main(void) {\n"
     );
 
     for (size_t i = 0; i < empty_statements; i++) {
         source[position++] = ';';
+
+        if ((i + 1) % 100 == 0) {
+            source[position++] = '\n';
+        }
     }
 
-    sprintf(source + position, "return 0; }");
+    sprintf(source + position, "\nreturn 0; }\n");
 
     return source;
 }

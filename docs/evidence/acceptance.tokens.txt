@@ -1,0 +1,74 @@
+[TOKENS]
+INT                  int                  1:1
+IDENTIFIER           square               1:5
+LPAREN               (                    1:11
+INT                  int                  1:12
+IDENTIFIER           x                    1:16
+RPAREN               )                    1:17
+SEMICOLON            ;                    1:18
+INT                  int                  3:1
+IDENTIFIER           square               3:5
+LPAREN               (                    3:11
+INT                  int                  3:12
+IDENTIFIER           x                    3:16
+RPAREN               )                    3:17
+LBRACE               {                    3:19
+RETURN               return               4:5
+IDENTIFIER           x                    4:12
+STAR                 *                    4:14
+IDENTIFIER           x                    4:16
+SEMICOLON            ;                    4:17
+RBRACE               }                    5:1
+INT                  int                  7:1
+IDENTIFIER           main                 7:5
+LPAREN               (                    7:9
+VOID                 void                 7:10
+RPAREN               )                    7:14
+LBRACE               {                    7:16
+INT                  int                  8:5
+IDENTIFIER           result               8:9
+ASSIGN               =                    8:16
+INT_LITERAL          0                    8:18 value=0
+SEMICOLON            ;                    8:19
+INT                  int                  9:5
+IDENTIFIER           i                    9:9
+ASSIGN               =                    9:11
+INT_LITERAL          1                    9:13 value=1
+SEMICOLON            ;                    9:14
+WHILE                while                11:5
+LPAREN               (                    11:11
+IDENTIFIER           i                    11:12
+LESS_EQUAL           <=                   11:14
+INT_LITERAL          5                    11:17 value=5
+RPAREN               )                    11:18
+LBRACE               {                    11:20
+IDENTIFIER           result               12:9
+ASSIGN               =                    12:16
+IDENTIFIER           result               12:18
+PLUS                 +                    12:25
+IDENTIFIER           square               12:27
+LPAREN               (                    12:33
+IDENTIFIER           i                    12:34
+RPAREN               )                    12:35
+SEMICOLON            ;                    12:36
+IDENTIFIER           i                    13:9
+ASSIGN               =                    13:11
+IDENTIFIER           i                    13:13
+PLUS                 +                    13:15
+INT_LITERAL          1                    13:17 value=1
+SEMICOLON            ;                    13:18
+RBRACE               }                    14:5
+IF                   if                   16:5
+LPAREN               (                    16:8
+IDENTIFIER           result               16:9
+BANG_EQUAL           !=                   16:16
+INT_LITERAL          55                   16:19 value=55
+RPAREN               )                    16:21
+RETURN               return               16:23
+INT_LITERAL          1                    16:30 value=1
+SEMICOLON            ;                    16:31
+RETURN               return               17:5
+INT_LITERAL          0                    17:12 value=0
+SEMICOLON            ;                    17:13
+RBRACE               }                    18:1
+EOF                                       19:1

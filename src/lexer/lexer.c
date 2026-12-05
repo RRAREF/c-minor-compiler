@@ -28,6 +28,13 @@ static char advance(Lexer *lexer) {
         return c;
     }
 
+    if (c != '\n' &&
+        !(c == '\r' && peek_next(lexer) == '\n') &&
+        lexer->column > CMINOR_MAX_LINE_LENGTH) {
+        lexer->line_too_long = true;
+        lexer->line_too_long_number = lexer->line;
+    }
+
     lexer->current++;
 
     if (c == '\n') {
@@ -471,6 +478,16 @@ bool lexer_scan_tokens(Lexer *lexer, TokenList *tokens) {
     while (true) {
         if (!skip_ignored(lexer)) {
             return false;
+        }
+
+        if (lexer->line_too_long) {
+            lexer->start_line = lexer->line_too_long_number;
+            lexer->start_column = CMINOR_MAX_LINE_LENGTH + 1;
+            return set_error(
+                lexer,
+                "LIMIT_ERROR",
+                "Source line exceeds the 2048-character limit"
+            );
         }
 
         lexer->start = lexer->current;

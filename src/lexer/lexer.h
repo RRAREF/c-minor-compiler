@@ -7,6 +7,7 @@
 #include <stddef.h>
 
 #define CMINOR_MAX_SOURCE_BYTES (32U * 1024U)
+#define CMINOR_MAX_LINE_LENGTH 2048U
 
 typedef struct {
     const char *source;
@@ -19,6 +20,8 @@ typedef struct {
     size_t start_line;
     size_t start_column;
     bool line_has_token;
+    bool line_too_long;
+    size_t line_too_long_number;
     char *error_message;
 } Lexer;
 

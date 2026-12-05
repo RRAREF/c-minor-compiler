@@ -138,6 +138,7 @@ static bool add_diagnostic(
     result->diagnostics[result->diagnostic_count++] =
         (SemanticDiagnostic) {
             .code = code,
+            .severity = SEMANTIC_SEVERITY_ERROR,
             .message = message,
             .span = span
         };
