@@ -60,3 +60,21 @@ Link and run:
 ## Status
 
 Lexer, parser, semantic analysis, student IR, IR validation, LLVM emission and CLI have been implemented. Automated tests are run with `make test`. Requirements that still need inspection or student action are listed in docs/requirements/traceability.md.
+
+## Setup on a New PC
+
+Needs Ubuntu 24.04 or newer (native or WSL).
+
+    sudo apt update
+    sudo apt install -y build-essential llvm python3 git
+    git clone https://github.com/RRAREF/c-minor-compiler.git
+    cd c-minor-compiler
+    make
+    make test
+
+## Demo
+
+    ./cminorcc -o demo.s examples/acceptance.cm
+    gcc -no-pie demo.s -o demo
+    ./demo; echo "exit=$?"
+    ./cminorcc --check examples/invalid.cm
