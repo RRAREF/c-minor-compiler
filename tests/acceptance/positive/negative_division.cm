@@ -1,0 +1,7 @@
+int main(void) {
+    int a = -17;
+    if (a / 5 != -3) return 1;
+    if (a % 5 != -2) return 2;
+    if (a != (a / 5) * 5 + a % 5) return 3;
+    return 0;
+}

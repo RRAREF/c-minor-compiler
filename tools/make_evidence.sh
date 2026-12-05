@@ -39,5 +39,6 @@ run ./cminorcc --check examples/invalid.cm 2> "$OUT/acceptance.failure.txt"
 make test > "$OUT/acceptance.test_results.txt" 2>&1
 status=$?
 echo "make test exit=$status" | tee -a "$OUT/acceptance.commands.txt"
+python3 tools/make_traceability.py "$status"
 echo "Evidence written to $OUT/"
 exit $status

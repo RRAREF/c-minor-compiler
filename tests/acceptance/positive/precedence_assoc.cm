@@ -1,0 +1,9 @@
+int main(void) {
+    if (2 + 3 * 4 != 14) return 1;
+    if ((2 + 3) * 4 != 20) return 2;
+    if (20 - 5 - 3 != 12) return 3;
+    if (100 / 5 / 2 != 10) return 4;
+    if ((1 < 2 == 3 < 4) != 1) return 5;
+    if ((1 || 0 && 0) != 1) return 6;
+    return 0;
+}

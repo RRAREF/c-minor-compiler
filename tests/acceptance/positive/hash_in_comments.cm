@@ -1,0 +1,5 @@
+/*
+#include <x.h>
+%:define Y
+*/
+int main(void) { return 0; } // \

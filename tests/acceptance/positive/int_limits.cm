@@ -1,0 +1,8 @@
+int main(void) {
+    int big = 2147483647;
+    int small = -2147483647 - 1;
+    if (big <= 0) return 1;
+    if (small >= 0) return 2;
+    if (small + big != -1) return 3;
+    return 0;
+}

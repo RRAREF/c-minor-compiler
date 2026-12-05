@@ -1,0 +1,4 @@
+int main(void) {
+    float x;
+    return 0;
+}

@@ -1,0 +1,4 @@
+int _start(int abs) { return abs; }
+int exit(void) { return 3; }
+int entry(int L0) { int t0 = L0; return t0; }
+int main(void) { if (_start(2) + exit() + entry(4) != 9) return 1; return 0; }

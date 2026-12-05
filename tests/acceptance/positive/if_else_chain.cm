@@ -1,0 +1,13 @@
+int grade(int s) {
+    if (s >= 80) return 4;
+    else if (s >= 60) return 3;
+    else if (s >= 40) return 2;
+    return 0;
+}
+int main(void) {
+    if (grade(90) != 4) return 1;
+    if (grade(70) != 3) return 2;
+    if (grade(45) != 2) return 3;
+    if (grade(5) != 0) return 4;
+    return 0;
+}

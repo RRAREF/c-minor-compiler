@@ -1,0 +1,2 @@
+/* x */ #define A
+int main(void) { return 0; }

@@ -1,0 +1,3 @@
+void v(void) { } int w(void) {
+    int x = v(); return x; }
+int main(void) { return 0; }

@@ -1,4 +1,158 @@
 make[1]: Entering directory '/home/aref/c-minor-compiler'
+===== tests/acceptance/run_tests.sh =====
+== positive programs: compile, assemble, link, run ==
+PASS: arithmetic
+PASS: assignment_chain
+PASS: both_branches_return
+PASS: comment_at_eof
+PASS: comparisons
+PASS: crlf_and_whitespace
+PASS: dangling_else
+PASS: early_return_in_loop
+PASS: empty_statements
+PASS: eval_order_arguments
+PASS: eval_order_binary
+PASS: for_empty_clauses
+PASS: for_scope
+PASS: functions_32
+PASS: hash_in_comments
+PASS: if_else_chain
+PASS: int_limits
+PASS: locals_64
+PASS: logical_values
+PASS: long_line_2048
+PASS: mutual_recursion
+PASS: negative_division
+PASS: nested_calls
+PASS: nested_loops
+PASS: nesting_16
+PASS: parameter_assignment
+PASS: precedence_assoc
+PASS: reserved_like_names
+PASS: shadow_in_loop
+PASS: short_circuit_calls
+PASS: six_parameters
+PASS: srs_b1_precedence
+PASS: srs_b2_recursion
+PASS: srs_b3_loops
+PASS: srs_b4_void
+PASS: unary
+PASS: unreachable_code
+PASS: void_function
+PASS: while_break_continue
+== negative programs: status 1, category, location, no output ==
+PASS: include_directive.cm
+PASS: digraph_directive.cm
+PASS: directive_after_comment.cm
+PASS: hash_mid_line.cm
+PASS: line_splicing.cm
+PASS: unterminated_comment.cm
+PASS: unknown_character.cm
+PASS: non_ascii.cm
+PASS: string_literal.cm
+PASS: char_literal.cm
+PASS: hex_literal.cm
+PASS: literal_range.cm
+PASS: leading_zero.cm
+PASS: increment.cm
+PASS: compound_assign.cm
+PASS: shift.cm
+PASS: ternary.cm
+PASS: array.cm
+PASS: float_type.cm
+PASS: pointer.cm
+PASS: global_variable.cm
+PASS: two_declarators.cm
+PASS: do_while.cm
+PASS: missing_semicolon.cm
+PASS: missing_paren.cm
+PASS: bare_declaration_body.cm
+PASS: empty_parameter_list.cm
+PASS: comment_splits_token.cm
+PASS: duplicate_local.cm
+PASS: parameter_redeclared.cm
+PASS: duplicate_prototype_param.cm
+PASS: undeclared_variable.cm
+PASS: for_variable_after_loop.cm
+PASS: call_before_declaration.cm
+PASS: undefined_function.cm
+PASS: duplicate_definition.cm
+PASS: missing_main.cm
+PASS: conflicting_prototype.cm
+PASS: main_with_parameter.cm
+PASS: void_main.cm
+PASS: assign_to_literal.cm
+PASS: assign_to_expression.cm
+PASS: void_value.cm
+PASS: argument_count.cm
+PASS: call_variable.cm
+PASS: break_outside_loop.cm
+PASS: continue_outside_loop.cm
+PASS: missing_final_return.cm
+PASS: empty_return_in_int.cm
+PASS: value_return_in_void.cm
+PASS: limit_block_nesting.cm
+PASS: limit_parameters.cm
+PASS: limit_source_size.cm
+PASS: limit_expression_nesting.cm
+== driver behaviour ==
+PASS: default output is input.s
+PASS: .c input accepted
+PASS: --backend=llvm
+PASS: --dump-tokens: deterministic, no .s
+PASS: --dump-ast: deterministic, no .s
+PASS: --dump-symbols: deterministic, no .s
+PASS: --dump-ir: deterministic, no .s
+PASS: --emit-backend-ir: deterministic, no .s
+PASS: --check valid
+PASS: --check does not run backend
+PASS: --check invalid
+PASS: emitted .ll is valid for llc
+PASS: assembly is reproducible
+PASS: missing backend fails
+PASS: missing backend -> BACKEND_ERROR
+PASS: existing .s preserved (backend failure)
+PASS: backend exit status reported
+PASS: existing .s preserved (source error)
+PASS: no temporary files left
+PASS: unusable output directory
+PASS: unwritable directory keeps .s
+PASS: missing input
+PASS: refuses to overwrite input
+PASS: file name is never run by a shell
+PASS: bad command line: ''
+PASS: bad command line: '--bogus demo.cm'
+PASS: bad command line: 'demo.cm demo2.c'
+PASS: bad command line: '--check --dump-ast demo.cm'
+PASS: bad command line: '--check demo.cm -o x.s'
+PASS: bad command line: '--backend=qbe demo.cm'
+PASS: bad command line: 'demo.txt'
+PASS: bad command line: 'demo.cm -o'
+PASS: --help
+PASS: --version
+PASS: --capabilities
+PASS: capabilities shows llc version
+PASS: capabilities lists 'Target: x86_64'
+PASS: capabilities lists 'Backend: LLVM'
+PASS: capabilities lists 'language profile'
+PASS: capabilities lists 'extensions: .cm, .c'
+PASS: capabilities lists 'source size: 32768'
+PASS: capabilities lists 'line length: 2048'
+PASS: capabilities lists 'tokens: 4000'
+PASS: capabilities lists 'block nesting: 16'
+PASS: capabilities lists 'expression nesting: 16'
+PASS: capabilities lists 'user functions: 32'
+PASS: capabilities lists 'function parameters: 6'
+PASS: capabilities lists 'per block: 64'
+PASS: capabilities lists 'Preprocessing: unsupported'
+PASS: capabilities lists 'Optional language extensions: none'
+PASS: parser reports independent errors
+PASS: NUL byte is not end of file
+== 300 malformed inputs against a sanitizer build ==
+Robustness: 300 inputs (290 rejected), 0 failures
+PASS: robustness with AddressSanitizer and UBSan
+
+Acceptance: 146 passed, 0 failed
 ===== tests/backend/run_tests.sh =====
 ===== Building backend pipeline test =====
 

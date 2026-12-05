@@ -1,0 +1,4 @@
+int main(void) {
+    int x = 012;
+    return 0;
+}

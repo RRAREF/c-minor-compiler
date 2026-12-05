@@ -1,0 +1,6 @@
+int fail(void) { int z = 0; return 1 / z; }
+int main(void) {
+    if (0 && fail()) return 1;
+    if (!(1 || fail())) return 2;
+    return 0;
+}

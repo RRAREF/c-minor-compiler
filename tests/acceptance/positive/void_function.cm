@@ -1,0 +1,4 @@
+void early(int n) { if (n > 0) return; n = n + 1; }
+void run(int n);
+int main(void) { run(3); early(0); return 0; }
+void run(int n) { while (n > 0) { early(n); n = n - 1; } }

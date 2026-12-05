@@ -78,7 +78,8 @@ AI assistance was used during development for:
 An AI assistant (Claude, by Anthropic) also wrote code changes that fix review
 findings: IR recursion limit, output-file safety and atomic writing, diagnostic
 categories and locations, parser limits and recovery, two semantic checks,
-internal linkage in the backend, `tests/regression/` and `tools/`.
+internal linkage in the backend, `tests/regression/`, `tests/acceptance/`, `tools/` and the generated
+traceability mapping.
 
 The student is responsible for the submitted source code, testing, verification and understanding of the implementation. This disclosure must follow the course and instructor policy.
 

@@ -1,0 +1,9 @@
+int f(void) { return 7; return 8; }
+int main(void) {
+    int i = 0;
+    while (i < 3) { i = i + 1; continue; i = 100; }
+    while (1) { break; i = 200; }
+    if (i != 3) return 1;
+    if (f() != 7) return 2;
+    return 0;
+}

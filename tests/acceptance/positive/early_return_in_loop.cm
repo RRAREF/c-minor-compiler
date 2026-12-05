@@ -1,0 +1,10 @@
+int find(int limit) {
+    for (int i = 1; i < limit; i = i + 1)
+        if (i * i > 50) return i;
+    return -1;
+}
+int main(void) {
+    if (find(100) != 8) return 1;
+    if (find(3) != -1) return 2;
+    return 0;
+}
